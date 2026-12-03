@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Park Days</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><title>Park Days</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -47,7 +47,7 @@
   --shadow: 0 10px 30px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.4);
   color-scheme: dark;
 }
-*, *::before, *::after { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; touch-action: manipulation; } /* no double-tap zoom; the map (#map) handles its own gestures */
 html, body { height: 100%; }
 body { background: var(--paper); color: var(--ink); font-family: var(--f-ui); overflow: hidden;
   -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
@@ -986,6 +986,9 @@ cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", e
 cv.addEventListener("wheel", e => { e.preventDefault(); const [mx, my] = toMap(e.clientX, e.clientY), s = clampS(S.view.s * Math.exp(-e.deltaY * 0.0022));
   S.view.s = s; S.view.x = mx - (e.clientX - S.w / 2) / s; S.view.y = my - (e.clientY - mapCY()) / s; draw(); }, { passive: false });
 cv.addEventListener("contextmenu", e => e.preventDefault());
+// iOS Safari: keep the page itself from zooming (pinch or double-tap); the map does its own zoom
+for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+document.addEventListener("dblclick", e => e.preventDefault(), { passive: false });
 const clampS = s => Math.min(8, Math.max(0.15, s));
 function tapAt(sx, sy) {
   let best = null, bd = 26;
