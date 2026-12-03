@@ -83,16 +83,6 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--you); outli
 .banner { pointer-events: auto; align-self: flex-start; font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 999px;
   background: var(--card); box-shadow: var(--shadow); color: var(--ink-2); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 .banner b { color: var(--ink); }
-.banner.practice { background: var(--you); color: #fff; display: flex; align-items: center; gap: 10px; padding: 5px 5px 5px 12px; }
-.banner.practice b { color: #fff; }
-.banner .stop { background: rgba(255,255,255,.22); color: #fff; border-radius: 999px; padding: 4px 11px; font-weight: 700; font-size: 12.5px; }
-.banner .go2 { color: var(--accent); font-weight: 700; margin-left: 4px; }
-.pmode { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; padding: 13px; border-radius: 16px; margin-top: 8px;
-  background: color-mix(in srgb, var(--ink) 5%, transparent); }
-.pmode .pi { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--you); color: #fff; }
-.pmode .pi svg { width: 22px; height: 22px; }
-.pmode .t { font-weight: 700; font-size: 16px; }
-.pmode .s { font-size: 13.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.4; }
 
 /* ---------- floating map controls ---------- */
 .fabs { position: absolute; z-index: 4; right: max(12px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 10px;
@@ -323,7 +313,6 @@ window.TRIP = {
 
 window.PARKS = {
   epcot: {
-    start: [28.3768, -81.5494], // front gate: where practice walks begin
     name: "EPCOT", short: "EPCOT", resort: "disney", date: "2026-12-27",
     hours: "9 am – 9:30 pm (check the app)", app: "My Disney Experience",
     theme: "Festival of the Holidays · ends Dec 30",
@@ -361,7 +350,6 @@ window.PARKS = {
   },
 
   mk: {
-    start: [28.4160, -81.5812], // front gate: where practice walks begin
     name: "Magic Kingdom", short: "Magic Kingdom", resort: "disney", date: "2026-12-28",
     hours: "9 am – 10 pm (check the app)", app: "My Disney Experience",
     theme: "Christmas overlays · Jingle Cruise",
@@ -403,7 +391,6 @@ window.PARKS = {
   },
 
   epic: {
-    start: [28.43914, -81.44612], // front gate: where practice walks begin
     name: "Epic Universe", short: "Epic Universe", resort: "universal", date: "2026-12-29",
     hours: "Early entry ~8 am for hotel guests, 9 am regular (check the app)", app: "Universal Orlando",
     theme: "Early Park Admission from the hotel",
@@ -444,7 +431,6 @@ window.PARKS = {
   },
 
   hs: {
-    start: [28.3578, -81.5586], // front gate: where practice walks begin
     name: "Hollywood Studios", short: "Hollywood Studios", resort: "disney", date: "2026-12-31",
     hours: "9 am – late for New Year's Eve (check the app)", app: "My Disney Experience",
     theme: "New Year's Eve · Fantasmic! at 8 pm",
@@ -484,7 +470,6 @@ window.PARKS = {
   },
 
   ioa: {
-    start: [28.4722, -81.4703], // front gate: where practice walks begin
     name: "Islands of Adventure", short: "Islands", resort: "universal", date: "2027-01-01",
     hours: "Early entry ~7 am, 8 am regular (check the app)", app: "Universal Orlando",
     theme: "Harry Potter day, part 1 · Hogsmeade",
@@ -516,7 +501,6 @@ window.PARKS = {
   },
 
   usf: {
-    start: [28.4747, -81.4678], // front gate: where practice walks begin
     name: "Universal Studios", short: "Studios", resort: "universal", date: "2027-01-01",
     hours: "8 am regular (check the app)", app: "Universal Orlando",
     theme: "Harry Potter day, part 2 · Diagon Alley",
@@ -588,7 +572,7 @@ const persist = () => store.save(saved);
 const S = {
   parkKey: null, park: null, map: null, items: [], dayIdx: 0,
   view: { x: 0, y: 0, s: 1 }, sel: null, page: "plan", mapOn: true, filter: "picks", scroll: {},
-  loc: null, locMode: "off", heading: null, route: null, dist: null, practice: null, simPos: null, sim: null, home: null, start: null,
+  loc: null, locMode: "off", heading: null, route: null, dist: null,
   ob: { top: 110, bottom: 220, tab: 64, left: 0 }, w: 0, h: 0, dpr: 1, maps: {}
 };
 
@@ -714,9 +698,6 @@ async function loadPark(key) {
   for (const it of S.items) it.snap = snap(m, it.x, it.y, true) || snap(m, it.x, it.y);
   S.lands = landLabels();
   S.scroll = {};
-  { let sx, sy; if (P.start) [sx, sy] = project(m, P.start[0], P.start[1]); else { const c = S.items.filter(i => i.curated); sx = c.reduce((a, i) => a + i.x, 0) / c.length; sy = Math.max(...c.map(i => i.y)); }
-    const sn = snap(m, sx, sy, true); S.start = sn ? { x: sn.px, y: sn.py } : { x: sx, y: sy }; }
-  if (S.practice === "sim") { S.sim = null; S.simPos = { ...S.start }; }
   refreshLoc(); recompute(); renderAll(); fitPark(false);
 }
 function norm(s) { return String(s).toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|of|and)\b/g, "").replace(/\s+/g, " ").trim(); }
@@ -761,13 +742,7 @@ function locFail(err) {
 function refreshLoc() {
   const m = S.map; if (!m) return;
   let src = null;
-  if (S.practice === "sim" && S.simPos) src = { x: S.simPos.x + (S.simPos.nx || 0), y: S.simPos.y + (S.simPos.ny || 0), acc: 7, gps: true };
-  else if (S.practice === "home") {
-    if (!S.gps) { S.loc = null; return; }
-    if (!S.home) S.home = { lat: S.gps.lat, lon: S.gps.lon };
-    src = { x: S.start.x + (S.gps.lon - S.home.lon) * m.kx, y: S.start.y + (S.home.lat - S.gps.lat) * m.ky, acc: S.gps.acc, gps: true };
-  }
-  else if (S.gps && Date.now() - S.gps.t < 5 * 60e3) { const [x, y] = project(m, S.gps.lat, S.gps.lon); src = { x, y, acc: S.gps.acc, gps: true }; }
+  if (S.gps && Date.now() - S.gps.t < 5 * 60e3) { const [x, y] = project(m, S.gps.lat, S.gps.lon); src = { x, y, acc: S.gps.acc, gps: true }; }
   else if (saved.me && saved.me.park === S.parkKey) src = { x: saved.me.x, y: saved.me.y, acc: 0, gps: false };
   if (!src) { S.loc = null; return; }
   const [x0, y0, x1, y1] = m.bounds, dx = Math.max(x0 - src.x, 0, src.x - x1), dy = Math.max(y0 - src.y, 0, src.y - y1), off = Math.hypot(dx, dy);
@@ -781,7 +756,7 @@ function recompute() {
   for (const it of S.items) if (it.snap) S.dist[it.id] = walkTo(S.map, S.D, it.snap).cost;
   if (S.route) {
     const it = S.route.it; S.route = routeTo(it);
-    if (S.route && Math.hypot(it.x - S.loc.x, it.y - S.loc.y) < 18) { S.route = null; S.sim = null; if (navigator.vibrate) navigator.vibrate([20, 60, 20]); toast(`You're at ${shortName(it.name)}.`); }
+    if (S.route && Math.hypot(it.x - S.loc.x, it.y - S.loc.y) < 18) { S.route = null; if (navigator.vibrate) navigator.vibrate([20, 60, 20]); toast(`You're at ${shortName(it.name)}.`); }
   }
 }
 function routeTo(it) {
@@ -1045,12 +1020,8 @@ function renderHeader() {
   seg.hidden = !opts;
   if (opts) seg.innerHTML = opts.map(k => `<button data-park="${k}" aria-pressed="${k === S.parkKey}">${esc(PARKS[k].short)}</button>`).join("");
   const banner = $("#banner"), first = TRIP.days[0].date, daysTo = Math.round((new Date(first + "T12:00:00Z") - new Date(today + "T12:00:00Z")) / 864e5);
-  banner.className = "banner";
-  if (S.practice) { banner.hidden = false; banner.classList.add("practice");
-    banner.innerHTML = S.practice === "sim" ? `<span><b>Practice</b> · ${S.sim ? "walking at 5× speed" : "tap a place, then Walk there"}</span><button class="stop" data-stop>Stop</button>`
-      : `<span><b>Home practice</b> · ${S.gps ? "your steps move the dot" : "waiting for GPS…"}</span><button class="stop" data-stop>Stop</button>`; }
-  else if (S.loc && !S.loc.near && S.loc.gps) { banner.hidden = false; banner.innerHTML = `You're <b>${fmtDist(S.loc.off)}</b> from ${esc(S.park.short)}${daysTo > 0 ? `<button class="go2" data-practice>Practice</button>` : ""}`; }
-  else if (daysTo > 0) { banner.hidden = false; banner.innerHTML = `<b>${daysTo} day${daysTo === 1 ? "" : "s"}</b> to go<button class="go2" data-practice>Try a practice walk</button>`; }
+  if (S.loc && !S.loc.near && S.loc.gps) { banner.hidden = false; banner.innerHTML = `You're <b>${fmtDist(S.loc.off)}</b> from ${esc(S.park.short)}`; }
+  else if (daysTo > 0) { banner.hidden = false; banner.innerHTML = `Preview · trip starts in <b>${daysTo} day${daysTo === 1 ? "" : "s"}</b>`; }
   else banner.hidden = true;
 }
 function itemRow(it, opts = {}) {
@@ -1155,65 +1126,14 @@ function select(it, fly = true) {
   }
 }
 function toggleRoute(it) {
-  if (S.route && S.route.it.id === it.id) { S.route = null; S.sim = null; renderAll(); return; }
+  if (S.route && S.route.it.id === it.id) { S.route = null; renderAll(); return; }
   if (!S.loc) { toast("Tap the location button first, or long-press the map and choose “I'm here”."); return; }
   if (!S.loc.near) { toast(`You're ${fmtDist(S.loc.off)} from ${S.park.short}. Routes work once you're in the park.`); return; }
   S.route = routeTo(it); if (!S.route) return;
-  if (S.practice === "sim") { S.sim = { pts: S.route.pts.map(p => p.slice()), i: 0, it, t: 0 }; S.locMode = "follow"; simLoop(); }
   renderAll();
   const xs = S.route.pts.map(p => p[0]), ys = S.route.pts.map(p => p[1]);
   fitBox(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), true, 60);
 }
-
-/* ============================== practice (try it before the trip) ============================== */
-const SIM_SPEED = 1.35 * 5; // m/s: normal walking pace, 5× faster
-let simTimer = 0;
-function simLoop() {
-  clearInterval(simTimer); let last = performance.now(), sinceRoute = 0;
-  simTimer = setInterval(() => {
-    const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
-    const sm = S.sim; if (!sm || S.practice !== "sim") { clearInterval(simTimer); return; }
-    let d = SIM_SPEED * dt, p = S.simPos;
-    while (d > 0 && sm.i < sm.pts.length - 1) {
-      const q = sm.pts[sm.i + 1], L = Math.hypot(q[0] - p.x, q[1] - p.y);
-      if (L <= d) { p.x = q[0]; p.y = q[1]; sm.i++; d -= L; } else { p.x += (q[0] - p.x) * d / L; p.y += (q[1] - p.y) * d / L; d = 0; }
-      if (L > 0.3) S.heading = (Math.atan2(q[0] - p.x, -(q[1] - p.y)) * 180 / Math.PI + 360 + (Math.random() - .5) * 14) % 360;
-    }
-    const end = sm.i >= sm.pts.length - 1;
-    // GPS-like wobble that fades as you arrive
-    const k = end ? 0 : 1; p.nx = Math.max(-4, Math.min(4, ((p.nx || 0) + (Math.random() - .5) * 1.2) * k)); p.ny = Math.max(-4, Math.min(4, ((p.ny || 0) + (Math.random() - .5) * 1.2) * k));
-    refreshLoc();
-    if (S.locMode === "follow" && S.loc) { const z = S.view.s; S.view.x = S.loc.x - (freeCX() - S.w / 2) / z; S.view.y = S.loc.y - (freeCY() - mapCY()) / z; }
-    sinceRoute += dt;
-    if (sinceRoute > 0.8 || end) { sinceRoute = 0; recompute(); renderAll(); } else draw();
-    if (end || !S.sim) { S.sim = null; clearInterval(simTimer); renderAll(); }
-  }, 60);
-}
-function startPractice(mode) {
-  stopPractice(true);
-  S.practice = mode; S.locMode = "follow"; S.mapOn = true;
-  if (mode === "sim") { S.simPos = { ...S.start }; refreshLoc(); recompute(); renderAll(); animateTo(S.start.x - (freeCX() - S.w / 2) / 2, S.start.y - (freeCY() - mapCY()) / 2, 2);
-    toast("You're at the front gate. Tap any ride, then Walk there."); }
-  else { S.home = null; startLocation(true); refreshLoc(); recompute(); renderAll();
-    toast("Walk around outside. Your real GPS and compass move the dot from the front gate."); }
-}
-function stopPractice(quiet) {
-  clearInterval(simTimer);
-  const was = S.practice; S.practice = null; S.sim = null; S.simPos = null; S.home = null; S.route = null;
-  if (!S.gps) S.locMode = "off";
-  if (!was) return;
-  if (!S.gps) S.heading = null;
-  refreshLoc(); recompute(); if (!quiet) renderAll();
-}
-function practiceDialog() {
-  dialog(`<h3>Practice before the trip</h3><p>Try the walking directions at home. Nothing is saved, and it switches off when you tap Stop.</p>
-    <button class="pmode" data-mode="sim"><span class="pi">${SVG.walk}</span><span><div class="t">Simulated walk</div><div class="s">Start at the ${esc(S.park.short)} front gate. Tap any ride, then Walk there, and watch the dot walk the route at 5× speed.</div></span></button>
-    <button class="pmode" data-mode="home"><span class="pi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.9 3.1a.9.9 0 0 0-1-.2L3.6 9.6a.9.9 0 0 0 .1 1.7l6.6 2.3 2.3 6.6a.9.9 0 0 0 1.7.1l6.7-16.3a.9.9 0 0 0-.1-.9z"/></svg></span><span><div class="t">Walk around at home</div><div class="s">Uses your phone's real GPS and compass, as if your front door were the park's front gate. Walk down the street to see how the dot, heading and walking times keep up.</div></span></button>
-    <div class="actions" style="margin-top:12px"><button class="btn" data-x style="grid-column:1/-1">Not now</button></div>`, (el, close) => {
-    el.addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (b) { close(); startPractice(b.dataset.mode); } if (e.target.closest("[data-x]")) close(); });
-  });
-}
-$("#banner").addEventListener("click", e => { if (e.target.closest("[data-stop]")) { stopPractice(); toast("Practice stopped."); } else if (e.target.closest("[data-practice]")) practiceDialog(); });
 
 /* ============================== dialogs ============================== */
 function dialog(html, onMount) {
@@ -1268,7 +1188,6 @@ function settings() {
         <div class="stepper"><button data-h="-1" aria-label="Shorter">−</button><output>${saved.minH == null ? "Not set" : fmtH(saved.minH)}</output><button data-h="1" aria-label="Taller">+</button></div></div>
       <div class="setrow"><div><div class="lbl">Show restrooms</div><div class="hint">Small WC dots on the map</div></div><button class="toggle" role="switch" aria-checked="${saved.wc}" data-wc aria-label="Show restrooms"></button></div>
       <div class="setrow"><div><div class="lbl">Location</div><div class="hint">${S.gps ? "On · accurate to about " + Math.round(S.gps.acc) + " m" : saved.me ? "Using the spot you set by hand" : "Off"}</div></div>${saved.me ? `<button class="btn" data-clearme style="padding:9px 12px">Clear spot</button>` : ""}</div>
-      <div class="setrow"><div><div class="lbl">Practice walk</div><div class="hint">Try the directions before the trip</div></div><button class="btn" data-prac style="padding:9px 12px">${S.practice ? "Stop" : "Try it"}</button></div>
       <div class="setrow"><div><div class="lbl">Done marks for ${esc(S.park.short)}</div><div class="hint">${Object.values(saved.done[S.parkKey] || {}).filter(Boolean).length} marked</div></div><button class="btn" data-reset style="padding:9px 12px">Clear</button></div>
       <div class="actions"><button class="btn primary" data-x>Done</button></div>`;
   };
@@ -1280,7 +1199,6 @@ function settings() {
       if (e.target.closest("[data-wc]")) { saved.wc = !saved.wc; persist(); render(el); draw(); }
       if (e.target.closest("[data-clearme]")) { saved.me = null; persist(); refreshLoc(); recompute(); render(el); renderAll(); }
       if (e.target.closest("[data-reset]")) { saved.done[S.parkKey] = {}; persist(); render(el); renderAll(); }
-      if (e.target.closest("[data-prac]")) { close(); if (S.practice) stopPractice(); else practiceDialog(); }
       if (e.target.closest("[data-x]")) close();
     });
   });
@@ -1295,7 +1213,6 @@ function updateLocBtn() {
   if (S.route && !S.sel) { chip.hidden = false; chip.textContent = `${walkMin(S.route.meters)} min to ${shortName(S.route.it.name)}`; } else chip.hidden = true;
 }
 $("#locbtn").addEventListener("click", () => {
-  if (S.practice && S.loc) { S.locMode = S.locMode === "follow" ? "on" : "follow"; if (S.locMode === "follow") centerOn(S.loc.x, S.loc.y, Math.max(S.view.s, 1.6)); updateLocBtn(); return; }
   if (watchId == null) { S.locMode = "follow"; startLocation(true); }
   else if (S.loc && S.loc.near) { S.locMode = S.locMode === "follow" ? "on" : "follow"; if (S.locMode === "follow") centerOn(S.loc.x, S.loc.y, Math.max(S.view.s, 1.6)); }
   else if (S.loc) toast(`You're ${fmtDist(S.loc.off)} from ${S.park.short}. The blue dot appears once you're there.`);
