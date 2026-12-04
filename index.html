@@ -908,7 +908,19 @@ let colors = {};
 function readColors() { const cs = getComputedStyle(document.documentElement);
   for (const k of ["--m-out", "--m-land", "--m-green", "--m-water", "--m-water-ink", "--m-bldg", "--m-bldg-line", "--m-roof", "--m-plaza", "--m-path", "--m-path-case", "--m-service", "--m-bound", "--m-label",
     "--ride", "--show", "--food", "--walk", "--meet", "--wc", "--ink", "--paper", "--gold", "--you", "--accent", "--card-solid", "--ok"]) colors[k] = cs.getPropertyValue(k).trim(); }
+// iOS Home Screen apps can lay the page out shorter than the screen (by about the status bar height),
+// leaving a dead strip under the tab bar. In standalone mode the app owns the whole screen, so size to it.
+const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+function fitStandalone() {
+  if (!standalone || !screen.height) return;
+  const land = innerWidth > innerHeight, sw = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height),
+    sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+  const app = $("#app"); app.style.bottom = ""; app.style.height = "";
+  const gap = sh - app.getBoundingClientRect().height;
+  if (Math.abs(innerWidth - sw) <= 1 && gap > 0 && gap <= 100) { app.style.bottom = "auto"; app.style.height = sh + "px"; }
+}
 function resize() {
+  fitStandalone();
   S.dpr = Math.min(window.devicePixelRatio || 1, 3); S.w = cv.clientWidth; S.h = cv.clientHeight;
   cv.width = Math.round(S.w * S.dpr); cv.height = Math.round(S.h * S.dpr); layout(); draw();
 }
@@ -986,6 +998,8 @@ function paintLabelsAndPins() {
     const big = it.curated || it.mine, r = big ? (it.id === S.sel?.id ? 17 : 13) : (it.cat === "wc" ? 9 : 6);
     drawList.push({ it, x, y, r, big });
     rects.push([x - r, y - r, x + r, y + r]);
+    const L = big && it.curated && !isDone(it) ? liveState(it) : null; // reserve the wait badge so labels steer around it
+    if (L && L.kind !== "show") { const hw = L.kind === "wait" ? 14 : 22; rects.push([x - hw, y + r - 4, x + hw, y + r + 12]); }
   }
   // labels (after pins reserve their space)
   const labels = [];
@@ -1423,6 +1437,7 @@ function startDay() {
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); for (const k in glyphCache) delete glyphCache[k]; draw(); });
 new MutationObserver(() => { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", () => setTimeout(resize, 300));
 const tick = () => { fetchLive(S.parkKey); renderHeader(); renderPage(); if (!S.sel) renderCard(); layout(); draw(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 setInterval(() => { if (!document.hidden) tick(); }, 60e3);
