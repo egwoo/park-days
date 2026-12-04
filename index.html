@@ -54,6 +54,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--f-ui); ov
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--you); outline-offset: 2px; }
 #app { position: fixed; inset: 0; }
+@media (display-mode: standalone) { #app { bottom: auto; height: 100vh; } } /* iOS Home Screen: the fixed-position box can come up short */
 #map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; background: var(--m-out); }
 
 /* ---------- header ---------- */
@@ -910,6 +911,14 @@ function readColors() { const cs = getComputedStyle(document.documentElement);
     "--ride", "--show", "--food", "--walk", "--meet", "--wc", "--ink", "--paper", "--gold", "--you", "--accent", "--card-solid", "--ok"]) colors[k] = cs.getPropertyValue(k).trim(); }
 // iOS Home Screen apps can lay the page out shorter than the screen (by about the status bar height),
 // leaving a dead strip under the tab bar. In standalone mode the app owns the whole screen, so size to it.
+const BUILD = "1204-1642";
+function screenInfo() { // shown in Settings, to debug layout on a real phone
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;left:0;top:0;width:1px;height:100vh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none;box-sizing:content-box";
+  document.body.appendChild(probe); const cs = getComputedStyle(probe), vh = probe.getBoundingClientRect().height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const out = `${standalone ? "Home Screen" : "browser"} · screen ${screen.width}×${screen.height} · window ${innerWidth}×${innerHeight} · app ${Math.round($("#app").getBoundingClientRect().height)}${$("#app").style.height ? " (fixed)" : ""} · vh ${Math.round(vh)} · safe ${parseFloat(cs.paddingTop)}/${parseFloat(cs.paddingBottom)}`;
+  probe.remove(); return out;
+}
 const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
 function fitStandalone() {
   if (!standalone || !screen.height) return;
@@ -1366,6 +1375,7 @@ function settings() {
       <div class="setrow"><div><div class="lbl">Show restrooms</div><div class="hint">Small WC dots on the map</div></div><button class="toggle" role="switch" aria-checked="${saved.wc}" data-wc aria-label="Show restrooms"></button></div>
       <div class="setrow"><div><div class="lbl">Location</div><div class="hint">${S.gps ? "On · accurate to about " + Math.round(S.gps.acc) + " m" : saved.me ? "Using the spot you set by hand" : "Off"}</div></div>${saved.me ? `<button class="btn" data-clearme style="padding:9px 12px">Clear spot</button>` : ""}</div>
       <div class="setrow"><div><div class="lbl">Done marks for ${esc(S.park.short)}</div><div class="hint">${Object.values(saved.done[S.parkKey] || {}).filter(Boolean).length} marked</div></div><button class="btn" data-reset style="padding:9px 12px">Clear</button></div>
+      <div class="hint" style="margin-top:12px;font-size:11px;line-height:1.4;color:var(--ink-3)">Build ${BUILD} · ${screenInfo()}</div>
       <div class="actions"><button class="btn primary" data-x>Done</button></div>`;
   };
   dialog("", (el, close) => {

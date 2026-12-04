@@ -1,5 +1,5 @@
 // Park Days offline cache. Bump VERSION on every deploy.
-const VERSION = "pd-7a728dff10";
+const VERSION = "pd-4cf1d2edf9";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png",
   "maps/epcot.json", "maps/epic.json", "maps/hs.json", "maps/ioa.json", "maps/mk.json", "maps/usf.json"];
 self.addEventListener("install", e => {
@@ -19,7 +19,7 @@ self.addEventListener("fetch", e => {
   }
   if (url.origin !== location.origin) return;
   // app + maps: network first (fresh when there's signal), cache when the park Wi-Fi gives up
-  e.respondWith(fetch(req).then(r => {
+  e.respondWith(fetch(req, { cache: "no-cache" }).then(r => {
     if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return r;
   }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match("index.html"))));
