@@ -1259,7 +1259,7 @@ function nearHTML() {
 function prepHTML() {
   const today = orlandoDate(); if (!TRIP.prep || today >= TRIP.days[0].date) return "";
   const done = saved.prep || {};
-  const rows = TRIP.prep.filter(x => !x.by || x.by >= today).map(x => { const k = nk(x.what), on = !!done[k], p = x.by && dayParts(x.by);
+  const rows = TRIP.prep.filter(x => !x.by || x.by >= today).sort((a, b) => (a.by ? 1 : 0) - (b.by ? 1 : 0)).map(x => { const k = nk(x.what), on = !!done[k], p = x.by && dayParts(x.by);
     return `<div class="prow ${on ? "past" : ""}"><div class="time" style="font-size:13px">${p ? `${p.mon} ${p.d}<small style="display:block;margin:0">${esc(x.t || "")}</small>` : `<small style="margin:0">Now</small>`}</div>
       <div style="min-width:0"><div class="what">${esc(x.what)}</div><div class="where">${esc(x.note || "")}</div></div>
       <button class="check" data-prep="${k}" aria-pressed="${on}" aria-label="Mark ${esc(x.what)} done">${SVG.check.replace("<svg", '<svg width="16" height="16"')}</button></div>`; }).join("");
