@@ -173,6 +173,18 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--you); outli
 .tag.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
 .tag.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
 .tag.ll { background: color-mix(in srgb, var(--you) 12%, transparent); color: var(--you); }
+.wt { font-variant-numeric: tabular-nums; }
+.wt.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.wt.mid { background: color-mix(in srgb, var(--gold) 22%, transparent); color: color-mix(in srgb, var(--gold) 50%, var(--ink)); }
+.wt.hi { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+.wt.off { background: color-mix(in srgb, var(--ink-3) 16%, transparent); color: var(--ink-2); }
+.wt.show { background: color-mix(in srgb, var(--show) 15%, transparent); color: var(--show); }
+.wtag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px; margin-right: 6px; vertical-align: 1px; }
+.livebox { display: flex; gap: 8px; align-items: baseline; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); margin: 8px 0 2px; }
+.livebox b { color: var(--ink); }
+.livebox small { color: var(--ink-3); font-size: 11.5px; white-space: nowrap; }
+.livebox .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); transform: translateY(-1px); }
+.livebox.mid .dot { background: var(--gold); } .livebox.hi .dot { background: var(--accent); } .livebox.off .dot { background: var(--ink-3); } .livebox.show .dot { background: var(--show); }
 
 /* plan */
 .plan { position: relative; }
@@ -317,44 +329,63 @@ window.TRIP = {
     { date: "2026-12-31", park: "hs" },
     { date: "2027-01-01", park: "ioa", alt: "usf" },
     { date: "2027-01-02", kind: "travel", title: "Fly home", sub: "Morning flight home" }
+  ],
+  // Shown on the Plan screen until the trip starts. Off-site guests book Lightning Lane 3 days ahead of each park day.
+  prep: [
+    { by: "2026-12-24", t: "7:00 am ET", what: "Book EPCOT Lightning Lane", note: "Multi Pass: Frozen or Remy (Tier 1), plus Soarin' and one more Tier 2. Buy the Cosmic Rewind Single Pass too." },
+    { by: "2026-12-25", t: "7:00 am ET", what: "Book Magic Kingdom Lightning Lane", note: "Multi Pass: Big Thunder, Haunted Mansion, Jingle Cruise. TRON Single Pass if you want the sure thing." },
+    { by: "2026-12-28", t: "7:00 am ET", what: "Book Hollywood Studios Lightning Lane", note: "Multi Pass: Rock 'n' Roller Coaster (Tier 1), Tower of Terror and Toy Story Mania (Tier 2)." },
+    { by: null, what: "Link everyone in My Disney Experience", note: "Link tickets and family so passes and dining book together." },
+    { by: null, what: "Book dining now", note: "Space 220, Be Our Guest, Cinderella's Royal Table, Sci-Fi Dine-In, Prime Time. Keep checking for cancellations." },
+    { by: null, what: "Learn mobile order and Lightning Lane in the app", note: "Quick-service is mobile order. Ask any counter for free ice water and cups." }
   ]
 };
 
 window.PARKS = {
   epcot: {
     name: "EPCOT", short: "EPCOT", resort: "disney", date: "2026-12-27",
-    hours: "9 am – 9:30 pm (check the app)", app: "My Disney Experience",
+    hours: "9 am – 9 pm (check the app)", app: "My Disney Experience",
     theme: "Festival of the Holidays · ends Dec 30",
-    protect: "Protect Test Track, Cosmic Rewind and Soarin'. Pick one of Frozen and Remy.",
+    protect: "Test Track at rope drop, Cosmic Rewind on a Single Pass, Soarin'. Your one Tier 1 Multi Pass is Frozen or Remy.",
     lands: ["World Celebration", "World Discovery", "World Nature", "World Showcase"],
     items: [
-      { id: "testtrack", osm: "Test Track", cat: "ride", land: "World Discovery", h: 40, ll: "Multi Pass", pick: true, note: "Rope-drop target at 9:00. If it's down, start with Soarin' or Spaceship Earth." },
-      { id: "cosmic", osm: "Guardians of the Galaxy: Cosmic Rewind", cat: "ride", land: "World Discovery", h: 42, ll: "Single Pass", pick: true, note: "Single Pass around 11 am (≈$25 each). The coaster spins to face the action; the holiday soundtrack plays in December." },
-      { id: "mission", osm: "Mission: SPACE", cat: "ride", land: "World Discovery", h: 40, ll: "Multi Pass", note: "Green side is gentle. Orange is the intense spin (44\"). Only if the line is short." },
-      { id: "soarin", osm: "Soarin' Around the World", cat: "ride", land: "World Nature", h: 40, ll: "Multi Pass", pick: true, note: "The hang-glider ride you liked in Anaheim. Sunshine Seasons is right downstairs." },
-      { id: "lwtl", osm: "Living with the Land", cat: "ride", land: "World Nature", h: null, ll: "Multi Pass", note: "Calm boat ride through the greenhouses. Nicest after dark." },
+      { id: "testtrack", osm: "Test Track", cat: "ride", land: "World Discovery", h: 40, ll: "Multi Pass · Tier 1", pick: true, note: "Rope-drop target. Disney hotel guests get in at 8:30, so be at the gate by 8:15 and head straight here at 9:00. If it's down, start with Soarin' or Spaceship Earth." },
+      { id: "cosmic", osm: "Guardians of the Galaxy: Cosmic Rewind", cat: "ride", land: "World Discovery", h: 42, ll: "Single Pass", pick: true, note: "The top ride here. Single Pass around 11 am (≈$25 each, book it with your Multi Pass). The coaster spins to face the action; the holiday soundtrack plays in December." },
+      { id: "mission", osm: "Mission: SPACE", cat: "ride", land: "World Discovery", h: 40, ll: "Multi Pass · Tier 2", note: "Green side is gentle. Orange is the intense spin (44\"). Only if the line is short." },
+      { id: "soarin", osm: "Soarin' Around the World", name: "Soarin' Across America", cat: "ride", land: "World Nature", h: 40, ll: "Multi Pass · Tier 2", pick: true, note: "The hang-glider ride you liked in Anaheim, with a new America film for 2026. Sunshine Seasons is right downstairs." },
+      { id: "lwtl", osm: "Living with the Land", cat: "ride", land: "World Nature", h: null, ll: "Multi Pass · Tier 2", note: "Calm boat ride through the greenhouses, lit up as Glimmering Greenhouses for the holidays. Nicest after dark." },
       { id: "water", osm: "Journey of Water", cat: "walk", land: "World Nature", h: null, note: "Moana walk-through with playful water. Quick, no line most of the day." },
-      { id: "spaceship", osm: "Spaceship Earth", cat: "ride", land: "World Celebration", h: null, ll: "Multi Pass", note: "Slow ride up inside the ball. Good fallback at opening." },
-      { id: "frozen", osm: "Frozen Ever After", cat: "ride", land: "World Showcase", h: null, ll: "Multi Pass", pick: true, note: "In Norway. Pick this or Remy for the afternoon." },
-      { id: "remy", osm: "Remy's Ratatouille Adventure", cat: "ride", land: "World Showcase", h: null, ll: "Multi Pass", note: "In France near International Gateway. 3D trackless ride." },
+      { id: "spaceship", osm: "Spaceship Earth", cat: "ride", land: "World Celebration", h: null, ll: "Multi Pass · Tier 2", note: "Slow ride up inside the ball. Skip it if the wait is over 15 min." },
+      { id: "frozen", osm: "Frozen Ever After", cat: "ride", land: "World Showcase", h: null, ll: "Multi Pass · Tier 1", pick: true, note: "In Norway. Your Tier 1 Multi Pass: this or Remy. Kringla Bakeri is next door." },
+      { id: "remy", osm: "Remy's Ratatouille Adventure", cat: "ride", land: "World Showcase", h: null, ll: "Multi Pass · Tier 1", note: "In France near International Gateway. 3D trackless ride. Tier 1, so it's this or Frozen." },
+      { id: "turtle", osm: "Turtle Talk with Crush", cat: "show", land: "World Nature", ll: "Multi Pass · Tier 2", note: "Crush talks live with the audience and calls on kids. Good sit-down break." },
+      { id: "voices", osm: "The American Adventure", cat: "show", land: "World Showcase", live: "Voices of Liberty", note: "Catch Voices of Liberty, the a cappella group, in the rotunda before the show. Check times in the app." },
+      { id: "mitsukoshi", osm: "Mitsukoshi Department Store", cat: "walk", land: "World Showcase", note: "Huge Japanese department store in the Japan pavilion. Candy, snacks and toys." },
       { id: "fiesta", osm: "Gran Fiesta Tour Starring The Three Caballeros", cat: "ride", land: "World Showcase", h: null, note: "Short boat ride inside the Mexico pyramid. Usually a walk-on." },
-      { id: "candle", osm: "America Gardens Theatre", cat: "show", land: "World Showcase", note: "Candlelight Processional. Shows at 4:45, 6:30 and 8 pm. Line up about 45 min early for standby." },
-      { id: "luminous", at: [28.3700, -81.5494], name: "Luminous fireworks", cat: "show", land: "World Showcase", pick: true, note: "Around 9:15 pm (check the app). Watch from Showcase Plaza for a quick exit." },
+      { id: "candle", osm: "America Gardens Theatre", live: "Candlelight Processional", cat: "show", land: "World Showcase", note: "Candlelight Processional. Shows at 4:45, 6:30 and 8 pm. Line up about 45 min early for standby." },
+      { id: "luminous", at: [28.3700, -81.5494], name: "Luminous fireworks", live: "Luminous", cat: "show", land: "World Showcase", pick: true, note: "Around 9 pm (check the app). Best views from the Japan pavilion or the bridge by France. Showcase Plaza is quickest for the exit." },
       { id: "sunshine", osm: "Sunshine Seasons", cat: "food", land: "World Nature", note: "Quick-service under Soarin'. Mobile order." },
-      { id: "regal", osm: "Regal Eagle Smokehouse", cat: "food", land: "World Showcase", note: "BBQ quick-service in the American pavilion. Close to Candlelight." }
+      { id: "regal", osm: "Regal Eagle Smokehouse", cat: "food", land: "World Showcase", note: "BBQ quick-service in the American pavilion. Close to Candlelight." },
+      { id: "space220", osm: "Space 220 Restaurant", cat: "food", land: "World Discovery", note: "Dinner 'in orbit' next to Mission: SPACE. Reservation only; book now." },
+      { id: "cellier", osm: "Le Cellier Steakhouse", cat: "food", land: "World Showcase", note: "Steakhouse in Canada. Reservation." },
+      { id: "biergarten", osm: "Biergarten Restaurant", cat: "food", land: "World Showcase", note: "German buffet with a live oompah band, in Germany. Reservation." },
+      { id: "chefs", osm: "Chefs de France", cat: "food", land: "World Showcase", note: "Sit-down French bistro. Reservation." },
+      { id: "crepes", osm: "Crepes des Chefs de France", cat: "food", land: "World Showcase", note: "Crêpe window in France. Quick snack." },
+      { id: "halles", osm: "Les Halles Boulangerie & Pâtisserie", cat: "food", land: "World Showcase", note: "French bakery. The line runs long but moves." },
+      { id: "kringla", osm: "Kringla Bakeri Og Kafe", cat: "food", land: "World Showcase", note: "Norway bakery next to Frozen. School bread is the classic." }
     ],
     plan: [
-      { t: "8:30", what: "At the gate", id: null, note: "Main entrance by Spaceship Earth. Rideshare drop-off." },
+      { t: "8:15", what: "At the gate", id: null, note: "Main entrance by Spaceship Earth. Rideshare drop-off. Off-site guests enter at 9:00." },
       { t: "9:00", what: "Test Track", id: "testtrack" },
       { t: "11:00", what: "Cosmic Rewind (Single Pass)", id: "cosmic" },
       { t: "12:00", what: "Soarin'", id: "soarin" },
       { t: "12:45", what: "Lunch: festival booths or Sunshine Seasons", id: "sunshine" },
-      { t: "2:00", what: "Frozen or Remy", id: "frozen" },
+      { t: "2:00", what: "Frozen or Remy (Tier 1 Multi Pass)", id: "frozen" },
       { t: "3:30", what: "Wander World Showcase", id: null },
       { t: "5:00", what: "Early dinner", id: "regal" },
       { t: "6:30", what: "Candlelight Processional (optional)", id: "candle" },
       { t: "7:45", what: "Living with the Land after dark", id: "lwtl" },
-      { t: "9:15", what: "Luminous fireworks", id: "luminous" }
+      { t: "9:00", what: "Luminous from Japan or the France bridge", id: "luminous" }
     ]
   },
 
@@ -362,10 +393,10 @@ window.PARKS = {
     name: "Magic Kingdom", short: "Magic Kingdom", resort: "disney", date: "2026-12-28",
     hours: "9 am – 10 pm (check the app)", app: "My Disney Experience",
     theme: "Christmas overlays · Jingle Cruise",
-    protect: "TRON after dark, Big Thunder and Haunted Mansion. Fireworks if everyone has energy.",
+    protect: "TRON (Single Pass, or standby if the wait is short), Big Thunder and Haunted Mansion. Fireworks from Main Street if everyone has energy.",
     lands: ["Main Street, U.S.A.", "Adventureland", "Frontierland", "Liberty Square", "Fantasyland", "Tomorrowland"],
     items: [
-      { id: "tron", osm: "TRON Lightcycle / Run", cat: "ride", land: "Tomorrowland", h: 48, ll: "Single Pass", pick: true, note: "Best after dark. Single Pass around 6:15 pm, or standby at opening if the wait is under 45 min." },
+      { id: "tron", osm: "TRON Lightcycle / Run", cat: "ride", land: "Tomorrowland", h: 48, ll: "Single Pass", pick: true, note: "Best after dark. Pay for a Single Pass around 6:15 pm, or ride standby when the wait drops under 45 min." },
       { id: "space", osm: "Space Mountain", cat: "ride", land: "Tomorrowland", h: 44, ll: "Multi Pass", pick: true, note: "Different layout from Anaheim's, and it's fully in the dark." },
       { id: "peoplemover", osm: "Tomorrowland Transit Authority PeopleMover", cat: "ride", land: "Tomorrowland", h: null, ll: "Multi Pass", note: "Relaxing 10-minute sit-down. Peeks inside Space Mountain." },
       { id: "buzz", osm: "Buzz Lightyear's Space Ranger Spin", cat: "ride", land: "Tomorrowland", h: null, ll: "Multi Pass", note: "Shooter ride. Scores are on the dashboard." },
@@ -373,19 +404,24 @@ window.PARKS = {
       { id: "sdmt", osm: "Seven Dwarfs Mine Train", cat: "ride", land: "Fantasyland", h: 38, ll: "Single Pass", note: "Short family coaster. Only worth it with a short line or a Single Pass." },
       { id: "peter", osm: "Peter Pan's Flight", cat: "ride", land: "Fantasyland", h: null, ll: "Multi Pass", note: "Classic, but the line runs long. Skip unless it's under 30 min." },
       { id: "philhar", osm: "Mickey's PhilharMagic", cat: "show", land: "Fantasyland", note: "3D film. Air-conditioned 12-minute break." },
-      { id: "mansion", osm: "The Haunted Mansion", cat: "ride", land: "Liberty Square", h: null, ll: "Multi Pass", pick: true, note: "Use your Multi Pass window around 11 am." },
-      { id: "thunder", osm: "Big Thunder Mountain Railroad", cat: "ride", land: "Frontierland", h: 40, ll: "Multi Pass", pick: true, note: "Early Multi Pass window. Reopened in 2025 after a long refurbishment." },
-      { id: "tiana", osm: "Tiana's Bayou Adventure", cat: "ride", land: "Frontierland", h: 40, ll: "Multi Pass", note: "Log flume with a big final drop. You will get wet." },
+      { id: "belle", osm: "Enchanted Tales with Belle", cat: "show", land: "Fantasyland", ll: "Multi Pass", note: "Interactive story where kids get cast in parts. Short and sweet." },
+      { id: "mermaid", osm: "Under the Sea: Journey of the Little Mermaid", cat: "ride", land: "Fantasyland", h: null, ll: "Multi Pass", note: "Gentle clamshell ride. Easy filler near Peter Pan." },
+      { id: "mansion", osm: "The Haunted Mansion", cat: "ride", land: "Liberty Square", h: null, ll: "Multi Pass", pick: true, live: "Haunted Mansion", note: "Use your Multi Pass window around 11 am." },
+      { id: "thunder", osm: "Big Thunder Mountain Railroad", cat: "ride", land: "Frontierland", h: 40, ll: "Multi Pass", pick: true, note: "Early Multi Pass window. The fastest coaster in the park for the family." },
+      { id: "tiana", osm: "Tiana's Bayou Adventure", cat: "ride", land: "Frontierland", h: 40, ll: "Multi Pass", note: "Closed for refurbishment now; Disney's target is to reopen Dec 18. Check the app. Log flume with a big final drop, and you will get wet." },
       { id: "pirates", osm: "Pirates of the Caribbean", cat: "ride", land: "Adventureland", h: null, ll: "Multi Pass", note: "Closes Jan 11 for a long refurbishment. Similar to Anaheim's." },
-      { id: "jungle", osm: "Jungle Cruise", cat: "ride", land: "Adventureland", h: null, ll: "Multi Pass", pick: true, note: "It's Jingle Cruise for the holidays, with new jokes." },
-      { id: "castle", osm: "Cinderella Castle", cat: "show", land: "Main Street, U.S.A.", pick: true, note: "Fireworks around 8 pm. Stand on Main Street for the view and a quick exit." },
-      { id: "columbia", osm: "Columbia Harbor House", cat: "food", land: "Liberty Square", note: "Lunch near Haunted Mansion. Upstairs is quieter." },
+      { id: "jungle", osm: "Jungle Cruise", live: ["Jingle Cruise", "Jungle Cruise"], cat: "ride", land: "Adventureland", h: null, ll: "Multi Pass", pick: true, note: "It's Jingle Cruise for the holidays, with new jokes." },
+      { id: "castle", osm: "Cinderella Castle", name: "Castle fireworks", live: ["Fireworks", "Happily Ever After"], cat: "show", land: "Main Street, U.S.A.", pick: true, note: "Holiday fireworks (check the time). No need to stake out a spot: wait for Cast Members to open Main Street, then watch in front of the Partners statue." },
+      { id: "columbia", osm: "Columbia Harbor House", cat: "food", land: "Liberty Square", note: "Mobile order. Lobster roll, clam chowder, fish and chips. Upstairs is quieter." },
       { id: "cosmicray", osm: "Cosmic Ray's Starlight Café", cat: "food", land: "Tomorrowland", note: "Dinner near TRON." },
       { id: "pecos", osm: "Pecos Bill Tale Tale Inn and Café", cat: "food", land: "Frontierland", note: "Tex-Mex quick-service with a toppings bar." },
-      { id: "casey", osm: "Casey's Corner", cat: "food", land: "Main Street, U.S.A.", note: "Hot dogs on Main Street." }
+      { id: "casey", osm: "Casey's Corner", cat: "food", land: "Main Street, U.S.A.", note: "Hot dogs on Main Street. Mobile order." },
+      { id: "gaston", osm: "Gaston's Tavern", cat: "food", land: "Fantasyland", note: "Snack stop: crème brûlée croissant and the giant cinnamon roll." },
+      { id: "beourguest", osm: "Be Our Guest Restaurant", cat: "food", land: "Fantasyland", note: "Dinner in the Beast's castle. Reservation; book now." },
+      { id: "royaltable", osm: "Cinderella's Royal Table", cat: "food", land: "Fantasyland", note: "Princess dining inside the castle. Reservation; book now." }
     ],
     plan: [
-      { t: "8:30", what: "At the gate (TTC → monorail or ferry)", id: null },
+      { t: "8:15", what: "At the gate (TTC → monorail or ferry)", id: null, note: "Off-site guests enter at 9:00. Allow 30 min from the TTC." },
       { t: "9:00", what: "Jingle Cruise", id: "jungle" },
       { t: "10:00", what: "Big Thunder Mountain", id: "thunder" },
       { t: "11:00", what: "Haunted Mansion", id: "mansion" },
@@ -395,7 +431,7 @@ window.PARKS = {
       { t: "3:00", what: "Parade or another ride", id: null },
       { t: "5:00", what: "Dinner at Cosmic Ray's", id: "cosmicray" },
       { t: "6:15", what: "TRON after dark", id: "tron" },
-      { t: "8:00", what: "Castle fireworks", id: "castle" }
+      { t: "8:00", what: "Fireworks from Main Street (check time)", id: "castle" }
     ]
   },
 
@@ -414,7 +450,7 @@ window.PARKS = {
       { id: "stardust", osm: "Stardust Racers", cat: "ride", land: "Celestial Park", h: 48, ll: "Express", pick: true, note: "62 mph dueling coaster. The Incredicoaster fans' must-do." },
       { id: "carousel", osm: "Constellation Carousel", cat: "ride", land: "Celestial Park", h: null, note: "Spinning carousel. Skip unless someone wants it." },
       { id: "pizzamoon", osm: "Pizza Moon", cat: "food", land: "Celestial Park", note: "Pizza and pasta. Good fallback lunch." },
-      { id: "wing", osm: "Hiccup Wing Gliders", cat: "ride", land: "Isle of Berk", h: 40, ll: "Express", pick: true, note: "Family coaster with a launch. Fun for all four." },
+      { id: "wing", osm: "Hiccup Wing Gliders", live: "Hiccup's Wing Gliders", cat: "ride", land: "Isle of Berk", h: 40, ll: "Express", pick: true, note: "Family coaster with a launch. Fun for all four." },
       { id: "untrainable", osm: "The Untrainable Dragon", cat: "show", land: "Isle of Berk", note: "Indoor show with a huge animatronic Toothless. Check showtimes." },
       { id: "fyre", osm: "Fyre Drill", cat: "ride", land: "Isle of Berk", note: "Water-squirting boats. You'll get wet." },
       { id: "meadhall", osm: "Mead Hall", cat: "food", land: "Isle of Berk", note: "Quick-service dinner in Berk." },
@@ -443,44 +479,50 @@ window.PARKS = {
     name: "Hollywood Studios", short: "Hollywood Studios", resort: "disney", date: "2026-12-31",
     hours: "9 am – late for New Year's Eve (check the app)", app: "My Disney Experience",
     theme: "New Year's Eve · Fantasmic! at 8 pm",
-    protect: "The Muppets coaster, Tower of Terror and Fantasmic!. Skip the paid Rise pass, since you rode it in Anaheim.",
+    protect: "Rock 'n' Roller Coaster (your one Tier 1 Multi Pass), Tower of Terror and Fantasmic!. Get to Beauty and the Beast and Fantasmic! early.",
     lands: ["Hollywood Boulevard", "Sunset Boulevard", "Echo Lake", "Toy Story Land", "Star Wars: Galaxy's Edge", "Commissary Lane"],
     items: [
-      { id: "rnrc", osm: "Rock 'n' Roller Coaster", cat: "ride", land: "Sunset Boulevard", h: 48, ll: "Multi Pass", pick: true, note: "Now starring The Muppets. Launch plus three inversions, indoors. First Multi Pass pick." },
-      { id: "tot", osm: "The Twilight Zone Tower of Terror", cat: "ride", land: "Sunset Boulevard", h: 40, ll: "Multi Pass", pick: true, note: "Second Multi Pass pick. Holiday projections on the tower around 6 pm." },
-      { id: "fantasmic", osm: "Hollywood Hills Amphitheater", cat: "show", land: "Sunset Boulevard", pick: true, note: "Fantasmic! at 8 pm. Line up 6:30–6:45 for standby. About 30 minutes, then head home." },
-      { id: "beauty", osm: "Theater of the Stars", cat: "show", land: "Sunset Boulevard", note: "Beauty and the Beast live. Check showtimes." },
-      { id: "slinky", osm: "Slinky Dog Dash", cat: "ride", land: "Toy Story Land", h: 38, ll: "Multi Pass", pick: true, note: "Try standby at opening if it's reasonable. Otherwise treat it as a bonus." },
-      { id: "tsm", osm: "Toy Story Mania!", cat: "ride", land: "Toy Story Land", h: null, ll: "Multi Pass", note: "Family score competition. Third Multi Pass pick." },
+      { id: "rnrc", osm: "Rock 'n' Roller Coaster", cat: "ride", land: "Sunset Boulevard", h: 48, ll: "Multi Pass · Tier 1", pick: true, note: "Now starring The Muppets. Launch plus inversions, indoors. Make it your one Tier 1 Multi Pass." },
+      { id: "tot", osm: "The Twilight Zone Tower of Terror", cat: "ride", land: "Sunset Boulevard", h: 40, ll: "Multi Pass · Tier 2", pick: true, note: "The drop ride; a must for the kids. Tier 2 Multi Pass. Holiday projections on the tower around 6 pm." },
+      { id: "fantasmic", osm: "Hollywood Hills Amphitheater", cat: "show", land: "Sunset Boulevard", pick: true, live: "Fantasmic", note: "Fantasmic! at 8 pm (a 9:30 show some nights). Line up at least an hour early; New Year's Eve is packed. About 30 minutes, then head home." },
+      { id: "beauty", osm: "Theater of the Stars", name: "Beauty and the Beast – Live on Stage", cat: "show", land: "Sunset Boulevard", ll: "Multi Pass · Tier 2", note: "Arrive 15–30 min early for a good seat. Check showtimes." },
+      { id: "slinky", osm: "Slinky Dog Dash", cat: "ride", land: "Toy Story Land", h: 38, ll: "Multi Pass · Tier 1", pick: true, note: "Try standby at opening if it's reasonable. Otherwise treat it as a bonus." },
+      { id: "tsm", osm: "Toy Story Mania!", cat: "ride", land: "Toy Story Land", h: null, ll: "Multi Pass · Tier 2", note: "Family score competition. Tier 2 Multi Pass." },
       { id: "alien", osm: "Alien Swirling Saucers", cat: "ride", land: "Toy Story Land", h: 32, note: "Short spinner. Only with a short line." },
-      { id: "runaway", osm: "Mickey & Minnie's Runaway Railway", cat: "ride", land: "Hollywood Boulevard", h: null, ll: "Multi Pass", note: "Trackless cartoon ride inside the Chinese Theatre." },
-      { id: "indy", osm: "Indiana Jones Epic Stunt Spectacular!", cat: "show", land: "Echo Lake", note: "Stunt show. Big theater, easy to walk in." },
-      { id: "startours", osm: "Star Tours – The Adventures Continue", cat: "ride", land: "Echo Lake", h: 40, ll: "Multi Pass", note: "Motion simulator with random Star Wars destinations." },
-      { id: "falcon", osm: "Millennium Falcon: Smugglers Run", cat: "ride", land: "Star Wars: Galaxy's Edge", h: 38, ll: "Multi Pass", note: "You fly the Falcon. Pilots have the most fun." },
-      { id: "rise", osm: "Star Wars: Rise of the Resistance", cat: "ride", land: "Star Wars: Galaxy's Edge", h: 40, ll: "Single Pass", note: "You rode this in Anaheim. Skip the paid pass." },
+      { id: "runaway", osm: "Mickey & Minnie's Runaway Railway", cat: "ride", land: "Hollywood Boulevard", h: null, ll: "Multi Pass · Tier 1", note: "Trackless cartoon ride inside the Chinese Theatre." },
+      { id: "indy", osm: "Indiana Jones Epic Stunt Spectacular!", cat: "show", land: "Echo Lake", note: "Stunt show. Big theater, easy to walk in. Epic Eats nearby has the funnel cake." },
+      { id: "startours", osm: "Star Tours – The Adventures Continue", cat: "ride", land: "Echo Lake", h: 40, ll: "Multi Pass", note: "Motion simulator with random Star Wars destinations. Can be dizzying." },
+      { id: "falcon", osm: "Millennium Falcon: Smugglers Run", cat: "ride", land: "Star Wars: Galaxy's Edge", h: 38, ll: "Multi Pass · Tier 1", note: "You fly the Falcon. Pilots have the most fun." },
+      { id: "rise", osm: "Star Wars: Rise of the Resistance", cat: "ride", land: "Star Wars: Galaxy's Edge", h: 40, ll: "Single Pass", note: "You rode this in Anaheim. Fans still rate it worth the Single Pass; your call." },
       { id: "commissary", osm: "ABC Commissary", cat: "food", land: "Commissary Lane", note: "Quick lunch between the morning rides and Echo Lake." },
       { id: "sunsetranch", osm: "Sunset Ranch Souvineers and Gifts", cat: "food", land: "Sunset Boulevard", note: "Early dinner close to Fantasmic." },
-      { id: "woodys", osm: "Woody's Lunch Box", cat: "food", land: "Toy Story Land", note: "Breakfast and lunch in Toy Story Land." }
+      { id: "woodys", osm: "Woody's Lunch Box", cat: "food", land: "Toy Story Land", note: "Breakfast and lunch in Toy Story Land." },
+      { id: "ronto", osm: "Ronto Roasters", cat: "food", land: "Star Wars: Galaxy's Edge", note: "Ronto wraps. Quick and good; mobile order." },
+      { id: "milk", osm: "Milk Stand", cat: "food", land: "Star Wars: Galaxy's Edge", note: "Blue and green milk, frozen. A must-try once." },
+      { id: "scifi", osm: "Sci-Fi Dine-In Theater", cat: "food", land: "Commissary Lane", note: "Eat in a car at a drive-in movie. Reservation." },
+      { id: "primetime", osm: "50's Prime Time Cafe", cat: "food", land: "Echo Lake", note: "Mom's-kitchen comfort food; servers play family. Reservation." },
+      { id: "derby", osm: "The Hollywood Brown Derby", cat: "food", land: "Hollywood Boulevard", note: "The fancy sit-down. Cobb salad and grapefruit cake. Reservation." }
     ],
     plan: [
-      { t: "8:30", what: "At the gate", id: null, note: "Rideshare to the main entrance." },
+      { t: "8:15", what: "At the gate", id: null, note: "Rideshare to the main entrance. Off-site guests enter at 9:00." },
       { t: "9:00", what: "Slinky Dog or Runaway Railway", id: "slinky" },
       { t: "10:00", what: "Rock 'n' Roller Coaster", id: "rnrc" },
       { t: "11:00", what: "Tower of Terror", id: "tot" },
-      { t: "12:00", what: "Lunch at ABC Commissary", id: "commissary" },
+      { t: "12:00", what: "Lunch: ABC Commissary or Ronto Roasters", id: "commissary" },
       { t: "1:00", what: "Toy Story Mania", id: "tsm" },
       { t: "2:00", what: "Indiana Jones show", id: "indy" },
-      { t: "3:00", what: "Flex time: Galaxy's Edge walk", id: "falcon" },
-      { t: "4:45", what: "Early dinner at Sunset Ranch", id: "sunsetranch" },
+      { t: "3:00", what: "Galaxy's Edge: Smugglers Run, Milk Stand", id: "falcon" },
+      { t: "4:15", what: "Beauty and the Beast (check showtime)", id: "beauty" },
+      { t: "5:00", what: "Early dinner at Sunset Ranch", id: "sunsetranch" },
       { t: "6:00", what: "Tower of Terror holiday projections", id: "tot" },
-      { t: "6:30", what: "Line up for Fantasmic!", id: "fantasmic" },
+      { t: "6:45", what: "Line up for Fantasmic!", id: "fantasmic" },
       { t: "8:00", what: "Fantasmic!, then rideshare home", id: "fantasmic" }
     ]
   },
 
   ioa: {
     name: "Islands of Adventure", short: "Islands", resort: "universal", date: "2027-01-01",
-    hours: "Early entry ~7 am, 8 am regular (check the app)", app: "Universal Orlando",
+    hours: "Early entry ~8 am for hotel guests, 9 am regular (Jan 1 hours not posted yet)", app: "Universal Orlando",
     theme: "Harry Potter day, part 1 · Hogsmeade",
     protect: "Hagrid's at early entry, VelociCoaster, then the Hogwarts Express to Diagon Alley.",
     lands: ["Hogsmeade", "Jurassic Park", "Skull Island", "Seuss Landing", "Marvel Super Hero Island", "Toon Lagoon", "Port of Entry", "The Lost Continent"],
@@ -490,7 +532,7 @@ window.PARKS = {
       { id: "hippogriff", osm: "Flight of the Hippogriff", cat: "ride", land: "Hogsmeade", h: 36, note: "Small family coaster. Skip unless the line is short." },
       { id: "hogsmeadestn", osm: "Hogsmeade Station", cat: "ride", land: "Hogsmeade", h: null, pick: true, to: "usf", note: "Hogwarts Express to King's Cross (USF). Needs the park-to-park ticket you have." },
       { id: "broomsticks", osm: "Three Broomsticks", cat: "food", land: "Hogsmeade", pick: true, note: "Lunch around 11:30, before the rush." },
-      { id: "castleshow", osm: "Hogwarts Castle", cat: "show", land: "Hogsmeade", note: "The Magic of Christmas at Hogwarts Castle after dark. Check showtimes." },
+      { id: "castleshow", osm: "Hogwarts Castle", live: "Magic of Christmas at Hogwarts", cat: "show", land: "Hogsmeade", note: "The Magic of Christmas at Hogwarts Castle after dark. Check showtimes." },
       { id: "velo", osm: "Jurassic World VelociCoaster", cat: "ride", land: "Jurassic Park", h: 51, ll: "Express", pick: true, note: "70 mph launch coaster. Do it before crossing to Diagon Alley." },
       { id: "jpriver", osm: "Jurassic Park River Adventure", cat: "ride", land: "Jurassic Park", h: 42, ll: "Express", note: "Big drop at the end. Soaking-wet risk." },
       { id: "kong", osm: "Skull Island: Reign of Kong", cat: "ride", land: "Skull Island", h: 36, ll: "Express", note: "Truck ride with huge 3D screens." },
@@ -499,11 +541,11 @@ window.PARKS = {
       { id: "mythos", osm: "Mythos Restaurant", cat: "food", land: "The Lost Continent", note: "Table service inside the mountain. Reserve if you want a sit-down." }
     ],
     plan: [
-      { t: "6:10", what: "Shuttle to CityWalk, walk to Islands", id: null, note: "Only after you confirm early entry includes Hagrid's." },
-      { t: "7:00", what: "Hagrid's Motorbike Adventure", id: "hagrid" },
-      { t: "8:00", what: "Explore Hogsmeade, Butterbeer", id: "forbidden" },
+      { t: "7:10", what: "Shuttle to CityWalk, walk to Islands", id: null, note: "Late Dec runs early entry 8 am, open 9 am. If Jan 1 posts earlier hours, shift everything up." },
+      { t: "8:00", what: "Hagrid's Motorbike Adventure", id: "hagrid" },
       { t: "9:00", what: "VelociCoaster", id: "velo" },
-      { t: "10:30", what: "Forbidden Journey", id: "forbidden" },
+      { t: "10:00", what: "Forbidden Journey", id: "forbidden" },
+      { t: "11:00", what: "Explore Hogsmeade, Butterbeer", id: "forbidden" },
       { t: "11:30", what: "Lunch at Three Broomsticks", id: "broomsticks" },
       { t: "12:30", what: "Hogwarts Express → Diagon Alley", id: "hogsmeadestn" }
     ]
@@ -511,7 +553,7 @@ window.PARKS = {
 
   usf: {
     name: "Universal Studios", short: "Studios", resort: "universal", date: "2027-01-01",
-    hours: "8 am regular (check the app)", app: "Universal Orlando",
+    hours: "9 am regular (check the app)", app: "Universal Orlando",
     theme: "Harry Potter day, part 2 · Diagon Alley",
     protect: "Gringotts first, then Diagon Alley at the kids' pace.",
     lands: ["Diagon Alley", "London", "New York", "San Francisco", "Production Central", "Springfield", "Hollywood", "DreamWorks Land", "Minion Land"],
@@ -525,7 +567,7 @@ window.PARKS = {
       { id: "mib", osm: "Men in Black: Alien Attack", cat: "ride", land: "Hollywood", h: 42, ll: "Express", note: "Shooter ride. Competitive scoring." },
       { id: "transformers", osm: "Transformers: The Ride-3D", cat: "ride", land: "Production Central", h: 40, ll: "Express", note: "3D motion dark ride." },
       { id: "simpsons", osm: "The Simpsons Ride", cat: "ride", land: "Springfield", h: 40, ll: "Express", note: "Motion simulator. Can be rough for some." },
-      { id: "macys", at: [28.4747, -81.4688], name: "Macy's Holiday Parade route", cat: "show", land: "Hollywood", note: "Check the parade time in the app before choosing the castle show." }
+      { id: "macys", at: [28.4747, -81.4688], name: "Macy's Holiday Parade route", live: "Holiday Parade", cat: "show", land: "Hollywood", note: "Check the parade time in the app before choosing the castle show." }
     ],
     plan: [
       { t: "1:30 pm", what: "Escape from Gringotts", id: "gringotts" },
@@ -708,6 +750,7 @@ async function loadPark(key) {
   S.lands = landLabels();
   S.scroll = {};
   refreshLoc(); recompute(); renderAll(); fitPark(false);
+  fetchLive(key);
 }
 function norm(s) { return String(s).toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|of|and)\b/g, "").replace(/\s+/g, " ").trim(); }
 function landLabels() {
@@ -778,6 +821,86 @@ function routeTo(it) {
 }
 const walkMin = m => Math.max(1, Math.round(m / 68)); // crowded-park pace ≈ 68 m/min
 const fmtDist = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : m < 16090 ? `${(m / 1609).toFixed(1)} mi` : `${Math.round(m / 1609).toLocaleString("en-US")} mi`;
+
+/* ============================== live waits (themeparks.wiki) ============================== */
+const LIVE_IDS = { epcot: "47f90d2c-e191-4239-a466-5892ef59a88b", mk: "75ea578a-adc8-4116-a54d-dccb60765ef9", hs: "288747d1-8b4f-4a64-867e-ea7c9b27bad8",
+  epic: "12dbb85b-265f-44e6-bccf-f1faa17211fc", ioa: "267615cc-8943-4c2a-ae2c-5da728ca591f", usf: "eb3f4560-2383-4a36-9152-6b3e5ed6bc57" };
+const LIVE_API = "https://api.themeparks.wiki/v1/entity/";
+const LIVE = (() => { try { return JSON.parse(localStorage.getItem("parkdays.live")) || {}; } catch (e) { return {}; } })(); // key → { at, ents, sched }
+const liveBusy = {};
+const nk = s => String(s).replace(/[™®©]/g, "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "");
+const tzMin = iso => { const p = new Intl.DateTimeFormat("en-US", { timeZone: TRIP.tz, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(iso));
+  return +p.find(x => x.type === "hour").value * 60 + +p.find(x => x.type === "minute").value; };
+const clock = iso => { const t = fmtTime(tzMin(iso)); return `${t.hm} ${t.ap}`; };
+async function fetchLive(key, force) {
+  const id = LIVE_IDS[key], c = LIVE[key];
+  if (!id || liveBusy[key] || (!force && c && Date.now() - c.at < 4.5 * 60e3)) return;
+  liveBusy[key] = true;
+  try {
+    const [live, sched] = await Promise.all([fetch(LIVE_API + id + "/live").then(r => r.ok ? r.json() : Promise.reject()),
+      c && c.sched && Date.now() - c.schedAt < 6 * 3600e3 ? null : fetch(LIVE_API + id + "/schedule").then(r => r.ok ? r.json() : null).catch(() => null)]);
+    const ents = (live.liveData || []).filter(e => e.entityType === "ATTRACTION" || e.entityType === "SHOW")
+      .filter(e => !/(very merry christmas party|jollywood nights)/i.test(e.name))
+      .map(e => ({ n: e.name, t: e.entityType[0], s: e.status, q: e.queue || null, sh: (e.showtimes || []).map(x => x.startTime).filter(Boolean) }));
+    const days = sched ? (sched.schedule || []).filter(d => TRIP.days.some(x => x.date === d.date) || d.date === orlandoDate())
+      .map(d => ({ d: d.date, t: d.type, n: d.description || "", o: d.openingTime, c: d.closingTime })) : c && c.sched;
+    LIVE[key] = { at: Date.now(), ents, sched: days || null, schedAt: sched ? Date.now() : c && c.schedAt };
+    try { localStorage.setItem("parkdays.live", JSON.stringify(LIVE)); } catch (e) {}
+    delete liveMatch[key];
+    if (key === S.parkKey) { renderPage(); if (S.sel || !S.route) renderCard(); layout(); draw(); }
+  } catch (e) { /* offline, or a host that blocks the API (the artifact preview): keep whatever is cached */ }
+  finally { liveBusy[key] = false; }
+}
+const liveMatch = {};
+function liveFor(it) {
+  const key = S.parkKey, c = LIVE[key];
+  if (!it || !c || Date.now() - c.at > 3 * 3600e3 || !(it.cat === "ride" || it.cat === "show" || it.cat === "walk" || it.cat === "meet")) return null;
+  const m = liveMatch[key] || (liveMatch[key] = {});
+  if (it.id in m) return m[it.id];
+  const keys = (it.live ? [].concat(it.live) : [it.name, it.osm]).filter(Boolean).map(nk).filter(k => k.length >= (it.curated ? 4 : 8));
+  let hit = null;
+  for (const k of keys) {
+    hit = c.ents.find(e => nk(e.n) === k) || c.ents.filter(e => { const n = nk(e.n); return n.includes(k) || (n.length >= 8 && k.includes(n)); }).sort((a, b) => a.n.length - b.n.length)[0];
+    if (hit) break;
+  }
+  return (m[it.id] = hit || null);
+}
+function liveState(it) { // → { kind, label, sub, lvl, wait } or null
+  const e = liveFor(it); if (!e) return null;
+  if (e.s === "REFURBISHMENT") return { kind: "off", label: "Refurb", lvl: "off" };
+  if (e.s === "CLOSED") { const c = LIVE[S.parkKey], rides = c.ents.filter(x => x.t === "A");
+    if (c.closedAll ?? (c.closedAll = rides.filter(x => x.s === "CLOSED").length > rides.length * .7)) return null; // the whole park is closed for the night
+    return { kind: "off", label: "Closed", lvl: "off" }; }
+  if (e.s === "DOWN") return { kind: "off", label: "Down", lvl: "off" };
+  const w = e.q && e.q.STANDBY && e.q.STANDBY.waitTime;
+  if (w != null) return { kind: "wait", wait: w, label: `${w} min`, lvl: w <= 20 ? "ok" : w <= 45 ? "mid" : "hi" };
+  if (e.sh.length) { const now = Date.now(), next = e.sh.find(t => new Date(t) > now - 5 * 60e3);
+    return next ? { kind: "show", label: clock(next), lvl: "show" } : { kind: "show", label: "Done today", lvl: "off" }; }
+  return null;
+}
+function waitTag(it, cls = "tag") { const L = liveState(it); return L ? `<span class="${cls} wt ${L.lvl}">${L.kind === "show" && L.lvl === "show" ? "Next " : ""}${esc(L.label)}</span>` : ""; }
+function liveAgo(key = S.parkKey) { const c = LIVE[key]; if (!c) return ""; const m = Math.round((Date.now() - c.at) / 60e3); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} hr ago`; }
+function liveDetailHTML(it) {
+  const e = liveFor(it), L = liveState(it); if (!e || !L) return "";
+  const bits = [];
+  if (L.kind === "wait") bits.push(`<b>${L.wait} min</b> standby`); else if (L.kind === "off") bits.push(`<b>${L.label === "Refurb" ? "Closed for refurbishment" : L.label}</b>`);
+  const rt = e.q && e.q.RETURN_TIME, pr = e.q && e.q.PAID_RETURN_TIME;
+  const pass = (q, name) => q.state === "AVAILABLE" && q.returnStart ? `${name} next return ${clock(q.returnStart)}` : q.state === "FINISHED" ? `${name} sold out` : q.state === "TEMP_FULL" ? `${name} temporarily full` : "";
+  if (rt) bits.push(pass(rt, "Multi Pass") || "Multi Pass");
+  if (pr) bits.push((pass(pr, "Single Pass") || "Single Pass") + (pr.price && pr.price.formatted ? ` · ${pr.price.formatted.replace(/\.00$/, "")}` : ""));
+  const single = e.q && e.q.SINGLE_RIDER && e.q.SINGLE_RIDER.waitTime; if (single != null) bits.push(`Single rider ${single} min`);
+  if (e.sh.length) { const now = Date.now(), up = e.sh.filter(t => new Date(t) > now - 5 * 60e3).slice(0, 4).map(clock); bits.push(up.length ? `Shows ${up.join(", ")}` : "No more shows today"); }
+  return `<div class="livebox ${L.lvl}"><span class="dot"></span><span>${bits.filter(Boolean).join(" · ")} <small>Live, ${liveAgo()}</small></span></div>`;
+}
+function liveHours(key, date) { // "9 am – 9 pm" from the posted schedule, plus early entry
+  const c = LIVE[key]; if (!c || !c.sched) return null;
+  const rows = c.sched.filter(d => d.d === date); if (!rows.length) return null;
+  const f = iso => { const t = fmtTime(tzMin(iso)); return (t.hm.endsWith(":00") ? t.hm.slice(0, -3) : t.hm) + " " + t.ap; };
+  const op = rows.find(r => r.t === "OPERATING"), early = rows.find(r => (r.t === "TICKETED_EVENT" && /early/i.test(r.n)) || r.t === "EXTRA_HOURS");
+  if (!op) return null;
+  const close = f(op.c).replace(/^12 am$/, "midnight");
+  return { hours: `${f(op.o)} – ${close}`, early: early ? `Early entry ${f(early.o)} for hotel guests` : "" };
+}
 
 /* ============================== drawing ============================== */
 const cv = $("#map"), ctx = cv.getContext("2d");
@@ -897,6 +1020,12 @@ function paintLabelsAndPins() {
         const g = glyph(it.cat, "#ffffff"), gs = p.r * 1.15; if (g.complete) ctx.drawImage(g, p.x - gs / 2, p.y - gs / 2, gs, gs);
         if (isPick(it) && !done) { const sx = p.x + p.r * .72, sy = p.y - p.r * .72; ctx.beginPath(); ctx.arc(sx, sy, 6.5, 0, 7); ctx.fillStyle = c["--card-solid"]; ctx.fill();
           star(sx, sy, 5.2, c["--gold"]); }
+        const L = !done && it.curated ? liveState(it) : null;
+        if (L && L.kind !== "show") { const txt = L.kind === "wait" ? String(L.wait) : L.label; ctx.font = `800 10px ${getComputedStyle(document.body).fontFamily}`;
+          const tw = ctx.measureText(txt).width + 8, px = p.x - tw / 2, py = p.y + p.r - 3;
+          roundRect(px, py, tw, 14, 7); ctx.fillStyle = L.lvl === "ok" ? c["--ok"] : L.lvl === "mid" ? c["--gold"] : L.lvl === "hi" ? c["--accent"] : c["--ink"]; ctx.fill();
+          ctx.lineWidth = 1.5; ctx.strokeStyle = c["--card-solid"]; ctx.stroke();
+          ctx.fillStyle = L.lvl === "off" ? c["--card-solid"] : "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, p.x, py + 7.5); }
         if (done) { const sx = p.x + p.r * .72, sy = p.y - p.r * .72; ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(sx, sy, 7, 0, 7); ctx.fillStyle = c["--ok"]; ctx.fill();
           ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx - 3, sy); ctx.lineTo(sx - .8, sy + 2.3); ctx.lineTo(sx + 3.2, sy - 2.4); ctx.stroke(); }
       }
@@ -1040,6 +1169,7 @@ function renderHeader() {
 function itemRow(it, opts = {}) {
   const col = it.mine ? "var(--ink)" : `var(${CAT[it.cat]?.color || "--walk"})`, d = S.dist[it.id];
   const tags = [];
+  const wt = waitTag(it); if (wt) tags.push(wt);
   if (it.land && opts.land !== false) tags.push(esc(it.land));
   if (it.h) tags.push(heightTag(it.h));
   if (it.ll && it.ll !== "No Express") tags.push(`<span class="tag ll">${esc(it.ll)}</span>`);
@@ -1082,7 +1212,7 @@ function nextHTML(inCard) {
   if (i < 0) i = 0;
   const p = plan[i], it = p.id && S.items.find(x => x.id === p.id), t = fmtTime(mins[i]), d = it && S.dist[it.id];
   return `<div class="next"><div style="min-width:0;flex:1"><div class="k" style="display:flex;justify-content:space-between;gap:8px"><span>${isToday ? "Now" : "First up"} · ${t.hm} ${t.ap}</span>${more}</div>
-    <div class="t">${esc(p.what)}</div><div class="m">${esc(it ? (it.land || "") : (p.note || S.park.hours))}${d != null && isFinite(d) ? ` · ${walkMin(d)} min walk` : ""}</div></div>
+    <div class="t">${esc(p.what)}</div><div class="m">${it && liveState(it) ? waitTag(it, "wtag") : ""}${esc(it ? (it.land || "") : (p.note || S.park.hours))}${d != null && isFinite(d) ? ` · ${walkMin(d)} min walk` : ""}</div></div>
     ${it ? `<button class="btn go" data-item="${esc(it.id)}" style="padding:10px 14px">${SVG.walk.replace("<svg", '<svg width="18" height="18"')}Go</button>` : ""}</div>`;
 }
 function planHTML() {
@@ -1090,28 +1220,42 @@ function planHTML() {
   const rows = plan.map((p, i) => { const it = p.id && S.items.find(x => x.id === p.id), t = fmtTime(mins[i]), done = it && isDone(it);
     return `<div class="prow ${i === cur ? "now" : ""} ${done || (cur >= 0 && i < cur) ? "past" : ""}">
       <button class="time" data-item="${it ? esc(it.id) : ""}" style="text-align:left">${t.hm}<small>${t.ap}</small></button>
-      <button data-item="${it ? esc(it.id) : ""}" style="text-align:left;min-width:0"><div class="what">${esc(p.what)}</div><div class="where">${esc(it ? [it.land, it.h ? fmtH(it.h) + "+" : "", it.ll && it.ll !== "No Express" ? it.ll : ""].filter(Boolean).join(" · ") : (p.note || ""))}</div></button>
+      <button data-item="${it ? esc(it.id) : ""}" style="text-align:left;min-width:0"><div class="what">${esc(p.what)}</div><div class="where">${it ? waitTag(it, "wtag") : ""}${esc(it ? [it.land, it.h ? fmtH(it.h) + "+" : "", it.ll && it.ll !== "No Express" ? it.ll : ""].filter(Boolean).join(" · ") : (p.note || ""))}</div></button>
       ${it ? `<button class="check" data-done="${esc(it.id)}" aria-pressed="${!!done}" aria-label="Mark ${esc(it.name)} done">${SVG.check.replace("<svg", '<svg width="16" height="16"')}</button>` : "<span></span>"}</div>`; }).join("");
-  const day = currentDay(), p = dayParts(day.date);
-  if (!day.park) return `<div class="hero">${nextHTML()}</div><div class="label">${esc(S.park.name)} plan, for reference</div><div class="group plan">${rows}</div>${footHTML()}`;
-  return `<div class="hero">${nextHTML()}</div><div class="protect" style="margin-top:10px"><b>If the day backs up:</b> ${esc(S.park.protect)}</div>
-    <div class="label">${p.wd} ${p.mon} ${p.d} · ${esc(S.park.hours.split(" (")[0])}</div><div class="group plan">${rows}</div>${footHTML()}`;
+  const day = currentDay(), p = dayParts(day.date), lh = day.park && liveHours(S.parkKey, day.date);
+  const hours = lh ? lh.hours + (lh.early ? ` · hotel early entry ${lh.early.replace(/^Early entry | for hotel guests$/g, "")}` : "") : S.park.hours.split(" (")[0];
+  if (!day.park) return `${prepHTML()}<div class="hero">${nextHTML()}</div><div class="label">${esc(S.park.name)} plan, for reference</div><div class="group plan">${rows}</div>${footHTML()}`;
+  return `${prepHTML()}<div class="hero">${nextHTML()}</div><div class="protect" style="margin-top:10px"><b>If the day backs up:</b> ${esc(S.park.protect)}</div>
+    <div class="label">${p.wd} ${p.mon} ${p.d} · ${esc(hours)}</div><div class="group plan">${rows}</div>${footHTML()}`;
 }
 function nearHTML() {
+  const hasLive = S.items.some(it => liveState(it)?.kind === "wait");
+  if (S.filter === "waits" && !hasLive) S.filter = "picks";
   const f = S.filter, pins = S.items.filter(it => it.mine);
-  const chips = [["picks", "Our picks"], ["ride", "Rides"], ["show", "Shows"], ["food", "Food"], ["wc", "Restrooms"], ["pins", `Pins${pins.length ? " " + pins.length : ""}`], ["all", "Everything"]];
-  let list = f === "pins" ? pins : S.items.filter(it => !it.mine && (f === "all" ? it.cat !== "wc" : f === "picks" ? isPick(it) : f === "show" ? (it.cat === "show" || it.cat === "meet") : it.cat === f));
-  if (S.D) list.sort((a, b) => (S.dist[a.id] ?? 1e9) - (S.dist[b.id] ?? 1e9));
+  const chips = [["picks", "Our picks"], ...(hasLive ? [["waits", "Short waits"]] : []), ["ride", "Rides"], ["show", "Shows"], ["food", "Food"], ["wc", "Restrooms"], ["pins", `Pins${pins.length ? " " + pins.length : ""}`], ["all", "Everything"]];
+  let list = S.filter === "waits" ? S.items.filter(it => liveState(it)?.kind === "wait") : f === "pins" ? pins : S.items.filter(it => !it.mine && (f === "all" ? it.cat !== "wc" : f === "picks" ? isPick(it) : f === "show" ? (it.cat === "show" || it.cat === "meet") : it.cat === f));
+  if (S.filter === "waits") list.sort((a, b) => liveState(a).wait - liveState(b).wait || (S.dist?.[a.id] ?? 0) - (S.dist?.[b.id] ?? 0));
+  else if (S.D) list.sort((a, b) => (S.dist[a.id] ?? 1e9) - (S.dist[b.id] ?? 1e9));
   else list.sort((a, b) => (b.curated - a.curated) || (isPick(b) - isPick(a)) || a.name.localeCompare(b.name));
   if (f === "wc") list = list.slice(0, S.D ? 6 : 12);
   const hint = S.D ? "" : S.loc && !S.loc.near ? `<div class="locnote">You're ${fmtDist(S.loc.off)} from ${esc(S.park.short)}. Walking times show up once you're there.</div>`
     : `<div class="locnote"><span>Turn on location to sort by walking time.</span><button class="btn" data-locate>Turn on</button></div>`;
   const pinHint = f === "pins" ? `<div class="empty"><b>Long-press anywhere on the map</b> to drop a pin: where you parked the stroller, a meeting spot, a snack cart to come back to.</div>` : "";
   const rows = list.map(it => itemRow(it, f === "pins" ? { land: false } : {})).join("");
-  return `<div class="chips">${chips.map(([k, l]) => `<button class="chip" data-filter="${k}" aria-pressed="${f === k}">${l}</button>`).join("")}</div>${hint}${pinHint}
+  const liveNote = S.filter === "waits" ? `<div class="locnote"><span>Standby waits right now, shortest first. Updated ${liveAgo()}.</span></div>` : "";
+  return `<div class="chips">${chips.map(([k, l]) => `<button class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${l}</button>`).join("")}</div>${liveNote || hint}${pinHint}
     ${rows ? `<div class="group list">${rows}</div>` : f === "pins" ? "" : `<div class="empty">Nothing here yet.</div>`}${footHTML()}`;
 }
-function footHTML() { return `<div class="foot">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors. Heights, passes and showtimes change; check the ${esc(S.park.app)} app before you go.</div>`; }
+function prepHTML() {
+  const today = orlandoDate(); if (!TRIP.prep || today >= TRIP.days[0].date) return "";
+  const done = saved.prep || {};
+  const rows = TRIP.prep.filter(x => !x.by || x.by >= today).map(x => { const k = nk(x.what), on = !!done[k], p = x.by && dayParts(x.by);
+    return `<div class="prow ${on ? "past" : ""}"><div class="time" style="font-size:13px">${p ? `${p.mon} ${p.d}<small style="display:block;margin:0">${esc(x.t || "")}</small>` : `<small style="margin:0">Now</small>`}</div>
+      <div style="min-width:0"><div class="what">${esc(x.what)}</div><div class="where">${esc(x.note || "")}</div></div>
+      <button class="check" data-prep="${k}" aria-pressed="${on}" aria-label="Mark ${esc(x.what)} done">${SVG.check.replace("<svg", '<svg width="16" height="16"')}</button></div>`; }).join("");
+  return rows ? `<div class="label" style="margin-top:4px">Before you go</div><div class="group plan prep">${rows}</div><div style="height:14px"></div>` : "";
+}
+function footHTML() { return `<div class="foot">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.${LIVE[S.parkKey] ? ` Live waits from <a href="https://themeparks.wiki" target="_blank" rel="noopener">themeparks.wiki</a>, updated ${liveAgo()}.` : ""} Heights, passes and showtimes change; check the ${esc(S.park.app)} app before you go.</div>`; }
 function routeBarHTML() {
   const r = S.route;
   return `<div class="rbar" data-expand role="button" aria-label="Show details for ${esc(r.it.name)}"><span class="ric">${SVG.walk}</span>
@@ -1126,7 +1270,7 @@ function detailHTML(it) {
   const meters = r ? r.meters : d;
   return `<button class="x" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="detail">
     <h2>${esc(it.name)}</h2><div class="where">${esc(it.land || (it.mine ? "Your pin" : S.park.name))}${meters != null && isFinite(meters) ? ` · <b>${walkMin(meters)} min</b> walk · ${fmtDist(meters)}${r && r.approx ? " (straight line)" : ""}` : ""}</div>
-    <div class="tags">${tags.join("")}</div>
+    <div class="tags">${tags.join("")}</div>${liveDetailHTML(it)}
     ${it.note ? `<p class="note" data-note>${esc(it.note)}</p>` : ""}
     <div class="actions row3">
       <button class="btn primary" data-route="${esc(it.id)}">${SVG.walk}${r ? "End route" : "Walk there"}</button>
@@ -1251,6 +1395,7 @@ const onPanel = e => {
   if (t.closest("[data-endroute]")) { S.route = null; renderAll(); return; }
   if (t.closest("[data-expand]") && S.route) { select(S.route.it, false); return; }
   const nt = t.closest("[data-note]"); if (nt) { nt.classList.toggle("open"); layout(); draw(); return; }
+  const pp = t.closest("[data-prep]"); if (pp) { const k = pp.dataset.prep; saved.prep = saved.prep || {}; saved.prep[k] = !saved.prep[k]; persist(); renderPage(); return; }
   const dn = t.closest("[data-done]"); if (dn) { const it = S.items.find(x => x.id === dn.dataset.done); if (it) setDone(it, !isDone(it)); return; }
   const pk = t.closest("[data-pick]"); if (pk) { const it = S.items.find(x => x.id === pk.dataset.pick); if (it) setPick(it, !isPick(it)); return; }
   const rt = t.closest("[data-route]"); if (rt) { const it = S.items.find(x => x.id === rt.dataset.route); if (it) toggleRoute(it); return; }
@@ -1278,7 +1423,7 @@ function startDay() {
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); for (const k in glyphCache) delete glyphCache[k]; draw(); });
 new MutationObserver(() => { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 window.addEventListener("resize", resize);
-const tick = () => { renderHeader(); renderPage(); if (!S.sel) renderCard(); layout(); draw(); };
+const tick = () => { fetchLive(S.parkKey); renderHeader(); renderPage(); if (!S.sel) renderCard(); layout(); draw(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 setInterval(() => { if (!document.hidden) tick(); }, 60e3);
 

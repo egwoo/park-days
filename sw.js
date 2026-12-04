@@ -1,5 +1,5 @@
 // Park Days offline cache. Bump VERSION on every deploy.
-const VERSION = "pd-fd4c58a2a8";
+const VERSION = "pd-a82a140e7d";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png",
   "maps/epcot.json", "maps/epic.json", "maps/hs.json", "maps/ioa.json", "maps/mk.json", "maps/usf.json"];
 self.addEventListener("install", e => {
