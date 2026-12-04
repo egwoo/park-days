@@ -913,7 +913,7 @@ let colors = {};
 function readColors() { const cs = getComputedStyle(document.documentElement);
   for (const k of ["--m-out", "--m-land", "--m-green", "--m-water", "--m-water-ink", "--m-bldg", "--m-bldg-line", "--m-roof", "--m-plaza", "--m-path", "--m-path-case", "--m-service", "--m-bound", "--m-label",
     "--ride", "--show", "--food", "--walk", "--meet", "--wc", "--ink", "--paper", "--gold", "--you", "--accent", "--card-solid", "--ok"]) colors[k] = cs.getPropertyValue(k).trim(); }
-const BUILD = "1204-1652";
+const BUILD = "1204-1700";
 function screenInfo() { // shown in Settings, to debug layout on a real phone
   const probe = document.createElement("div");
   probe.style.cssText = "position:fixed;left:0;top:0;width:1px;height:100vh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none;box-sizing:content-box";
@@ -924,16 +924,16 @@ function screenInfo() { // shown in Settings, to debug layout on a real phone
 const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
 let vpGap = 0;
 function measureGap() { // see the --vp-gap note in the CSS
-  const isIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
   let gap = 0;
-  if (isIOS && standalone && screen.height) {
-    const probe = document.createElement("div");
-    probe.style.cssText = "position:fixed;top:0;bottom:0;left:0;width:0;padding-top:env(safe-area-inset-top);box-sizing:content-box;visibility:hidden;pointer-events:none";
-    document.body.appendChild(probe);
-    const safeTop = parseFloat(getComputedStyle(probe).paddingTop) || 0, probeH = probe.getBoundingClientRect().height - safeTop; probe.remove();
-    const land = innerWidth > innerHeight, realH = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-    const g = Math.round(realH - probeH);
-    if (safeTop > 0 && g > 0 && g <= 80) gap = g; // only with the see-through status bar, where the bug lives
+  if (standalone && screen.height) {
+    const app = $("#app"), prev = vpGap;
+    document.documentElement.style.setProperty("--vp-gap", "0px"); // measure the box iOS gives us, unstretched
+    const h = app.getBoundingClientRect().height, land = innerWidth > innerHeight,
+      sw = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height),
+      sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    document.documentElement.style.setProperty("--vp-gap", prev + "px");
+    const g = Math.round(sh - h);
+    if (Math.abs(innerWidth - sw) <= 1 && g > 0 && g <= 100) gap = g;
   }
   if (gap !== vpGap) {
     vpGap = gap;
