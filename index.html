@@ -340,11 +340,11 @@ window.TRIP = {
   ],
   // Shown on the Plan screen until the trip starts. Off-site guests book Lightning Lane 3 days ahead of each park day.
   prep: [
-    { by: "2026-12-24", t: "7:00 am ET", what: "Book EPCOT Lightning Lane", note: "Multi Pass: Frozen or Remy (Tier 1), plus Soarin' and one more Tier 2. Buy the Cosmic Rewind Single Pass too." },
-    { by: "2026-12-25", t: "7:00 am ET", what: "Book Magic Kingdom Lightning Lane", note: "Multi Pass: Big Thunder, Haunted Mansion, Jingle Cruise. TRON Single Pass if you want the sure thing." },
-    { by: "2026-12-28", t: "7:00 am ET", what: "Book Hollywood Studios Lightning Lane", note: "Multi Pass: Rock 'n' Roller Coaster (Tier 1), Tower of Terror and Toy Story Mania (Tier 2)." },
+    { by: "2026-12-24", t: "7:00 am ET", what: "Book EPCOT Lightning Lane", note: "Multi Pass: Frozen or Remy (Tier 1) after 4 pm, plus Soarin' and one more Tier 2. Buy the Cosmic Rewind Single Pass too. Space 220 is at 2:50." },
+    { by: "2026-12-25", t: "7:00 am ET", what: "Book Magic Kingdom Lightning Lane", note: "Multi Pass: Jingle Cruise, Big Thunder, Haunted Mansion, all before noon. Be Our Guest is at 12:45. TRON Single Pass if you want the sure thing." },
+    { by: "2026-12-28", t: "7:00 am ET", what: "Book Hollywood Studios Lightning Lane", note: "Multi Pass: Rock 'n' Roller Coaster (Tier 1), Tower of Terror and Toy Story Mania (Tier 2). Keep 12:15–1:45 free for Brown Derby." },
     { by: null, what: "Link everyone in My Disney Experience", note: "Link tickets and family so passes and dining book together." },
-    { by: null, what: "Book dining now", note: "Space 220, Be Our Guest, Cinderella's Royal Table, Sci-Fi Dine-In, Prime Time. Keep checking for cancellations." },
+    { by: null, what: "Book dining now", note: "Booked: Space 220 (Dec 27), Be Our Guest (Dec 28), Brown Derby (Dec 31). Add a Universal sit-down if you want one." },
     { by: null, what: "Learn mobile order and Lightning Lane in the app", note: "Quick-service is mobile order. Ask any counter for free ice water and cups." }
   ]
 };
@@ -374,7 +374,7 @@ window.PARKS = {
       { id: "luminous", at: [28.3700, -81.5494], name: "Luminous fireworks", live: "Luminous", cat: "show", land: "World Showcase", pick: true, note: "Around 9 pm (check the app). Best views from the Japan pavilion or the bridge by France. Showcase Plaza is quickest for the exit." },
       { id: "sunshine", osm: "Sunshine Seasons", cat: "food", land: "World Nature", note: "Quick-service under Soarin'. Mobile order." },
       { id: "regal", osm: "Regal Eagle Smokehouse", cat: "food", land: "World Showcase", note: "BBQ quick-service in the American pavilion. Close to Candlelight." },
-      { id: "space220", osm: "Space 220 Restaurant", cat: "food", land: "World Discovery", note: "Dinner 'in orbit' next to Mission: SPACE. Reservation only; book now." },
+      { id: "space220", osm: "Space 220 Restaurant", cat: "food", land: "World Discovery", pick: true, note: "Booked: lunch at 2:50 pm. You eat 'in orbit' next to Mission: SPACE. Check in about 15 min early." },
       { id: "cellier", osm: "Le Cellier Steakhouse", cat: "food", land: "World Showcase", note: "Steakhouse in Canada. Reservation." },
       { id: "biergarten", osm: "Biergarten Restaurant", cat: "food", land: "World Showcase", note: "German buffet with a live oompah band, in Germany. Reservation." },
       { id: "chefs", osm: "Chefs de France", cat: "food", land: "World Showcase", note: "Sit-down French bistro. Reservation." },
@@ -387,10 +387,11 @@ window.PARKS = {
       { t: "9:00", what: "Test Track", id: "testtrack" },
       { t: "11:00", what: "Cosmic Rewind (Single Pass)", id: "cosmic" },
       { t: "12:00", what: "Soarin'", id: "soarin" },
-      { t: "12:45", what: "Lunch: festival booths or Sunshine Seasons", id: "sunshine" },
-      { t: "2:00", what: "Frozen or Remy (Tier 1 Multi Pass)", id: "frozen" },
-      { t: "3:30", what: "Wander World Showcase", id: null },
-      { t: "5:00", what: "Early dinner", id: "regal" },
+      { t: "12:45", what: "Light snack (big lunch at 2:50)", id: "sunshine" },
+      { t: "1:30", what: "Mission: SPACE or Turtle Talk", id: "mission" },
+      { t: "2:50", what: "Space 220 lunch · booked", id: "space220" },
+      { t: "4:15", what: "Frozen or Remy (Tier 1 Multi Pass)", id: "frozen" },
+      { t: "5:15", what: "World Showcase, festival snacks for dinner", id: null },
       { t: "6:30", what: "Candlelight Processional (optional)", id: "candle" },
       { t: "7:45", what: "Living with the Land after dark", id: "lwtl" },
       { t: "9:00", what: "Luminous from Japan or the France bridge", id: "luminous" }
@@ -425,7 +426,7 @@ window.PARKS = {
       { id: "pecos", osm: "Pecos Bill Tale Tale Inn and Café", cat: "food", land: "Frontierland", note: "Tex-Mex quick-service with a toppings bar." },
       { id: "casey", osm: "Casey's Corner", cat: "food", land: "Main Street, U.S.A.", note: "Hot dogs on Main Street. Mobile order." },
       { id: "gaston", osm: "Gaston's Tavern", cat: "food", land: "Fantasyland", note: "Snack stop: crème brûlée croissant and the giant cinnamon roll." },
-      { id: "beourguest", osm: "Be Our Guest Restaurant", cat: "food", land: "Fantasyland", note: "Dinner in the Beast's castle. Reservation; book now." },
+      { id: "beourguest", osm: "Be Our Guest Restaurant", cat: "food", land: "Fantasyland", pick: true, note: "Booked: lunch at 12:45 pm, inside the Beast's castle. Check in about 15 min early." },
       { id: "royaltable", osm: "Cinderella's Royal Table", cat: "food", land: "Fantasyland", note: "Princess dining inside the castle. Reservation; book now." }
     ],
     plan: [
@@ -433,11 +434,12 @@ window.PARKS = {
       { t: "9:00", what: "Jingle Cruise", id: "jungle" },
       { t: "10:00", what: "Big Thunder Mountain", id: "thunder" },
       { t: "11:00", what: "Haunted Mansion", id: "mansion" },
-      { t: "12:00", what: "Lunch at Columbia Harbor House", id: "columbia" },
-      { t: "1:00", what: "Pirates of the Caribbean", id: "pirates" },
-      { t: "2:00", what: "Space Mountain or PeopleMover", id: "space" },
-      { t: "3:00", what: "Parade or another ride", id: null },
-      { t: "5:00", what: "Dinner at Cosmic Ray's", id: "cosmicray" },
+      { t: "12:00", what: "Enchanted Tales with Belle or Under the Sea", id: "belle" },
+      { t: "12:45", what: "Be Our Guest lunch · booked", id: "beourguest" },
+      { t: "2:00", what: "Pirates of the Caribbean", id: "pirates" },
+      { t: "3:00", what: "Space Mountain or PeopleMover", id: "space" },
+      { t: "4:00", what: "Parade or another ride", id: null },
+      { t: "5:30", what: "Light dinner at Cosmic Ray's", id: "cosmicray" },
       { t: "6:15", what: "TRON after dark", id: "tron" },
       { t: "8:00", what: "Fireworks from Main Street (check time)", id: "castle" }
     ]
@@ -509,19 +511,19 @@ window.PARKS = {
       { id: "milk", osm: "Milk Stand", cat: "food", land: "Star Wars: Galaxy's Edge", note: "Blue and green milk, frozen. A must-try once." },
       { id: "scifi", osm: "Sci-Fi Dine-In Theater", cat: "food", land: "Commissary Lane", note: "Eat in a car at a drive-in movie. Reservation." },
       { id: "primetime", osm: "50's Prime Time Cafe", cat: "food", land: "Echo Lake", note: "Mom's-kitchen comfort food; servers play family. Reservation." },
-      { id: "derby", osm: "The Hollywood Brown Derby", cat: "food", land: "Hollywood Boulevard", note: "The fancy sit-down. Cobb salad and grapefruit cake. Reservation." }
+      { id: "derby", osm: "The Hollywood Brown Derby", cat: "food", land: "Hollywood Boulevard", pick: true, note: "Booked: lunch at 12:35 pm. Get the Cobb salad and the grapefruit cake. Check in about 15 min early." }
     ],
     plan: [
       { t: "8:15", what: "At the gate", id: null, note: "Rideshare to the main entrance. Off-site guests enter at 9:00." },
       { t: "9:00", what: "Slinky Dog or Runaway Railway", id: "slinky" },
       { t: "10:00", what: "Rock 'n' Roller Coaster", id: "rnrc" },
       { t: "11:00", what: "Tower of Terror", id: "tot" },
-      { t: "12:00", what: "Lunch: ABC Commissary or Ronto Roasters", id: "commissary" },
-      { t: "1:00", what: "Toy Story Mania", id: "tsm" },
-      { t: "2:00", what: "Indiana Jones show", id: "indy" },
-      { t: "3:00", what: "Galaxy's Edge: Smugglers Run, Milk Stand", id: "falcon" },
-      { t: "4:15", what: "Beauty and the Beast (check showtime)", id: "beauty" },
-      { t: "5:00", what: "Early dinner at Sunset Ranch", id: "sunsetranch" },
+      { t: "12:35", what: "Brown Derby lunch · booked", id: "derby" },
+      { t: "1:45", what: "Toy Story Mania", id: "tsm" },
+      { t: "2:45", what: "Indiana Jones show (check showtime)", id: "indy" },
+      { t: "3:30", what: "Galaxy's Edge: Smugglers Run, Milk Stand", id: "falcon" },
+      { t: "4:30", what: "Beauty and the Beast (check showtime)", id: "beauty" },
+      { t: "5:30", what: "Light dinner at Sunset Ranch", id: "sunsetranch" },
       { t: "6:00", what: "Tower of Terror holiday projections", id: "tot" },
       { t: "6:45", what: "Line up for Fantasmic!", id: "fantasmic" },
       { t: "8:00", what: "Fantasmic!, then rideshare home", id: "fantasmic" }
