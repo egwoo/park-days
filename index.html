@@ -957,7 +957,8 @@ function resize() {
 }
 const toScreen = (x, y) => [(x - S.view.x) * S.view.s + S.w / 2, (y - S.view.y) * S.view.s + mapCY()];
 const toMap = (sx, sy) => [(sx - S.w / 2) / S.view.s + S.view.x, (sy - mapCY()) / S.view.s + S.view.y];
-const wide = () => S.w >= 760;
+const wideMq = matchMedia("(min-width: 760px)"), wide = () => wideMq.matches; // same test as the CSS, never a remembered width
+const syncSize = () => { if (cv.clientWidth !== S.w || cv.clientHeight !== S.h) resize(); }; // iOS can skip or mistime "resize" after a rotation in a pocket
 function mapCY() { // fixed per screen size (between header and tab bar) so the map never jumps when the card changes
   return wide() ? S.h / 2 : Math.max(120, (S.ob.top + S.h - S.ob.tab) / 2);
 }
@@ -1121,6 +1122,7 @@ function animateTo(x, y, s, animate = true) {
 /* ============================== gestures ============================== */
 const ptrs = new Map(); let gest = null, lastTap = 0, pressTimer = 0, vel = { x: 0, y: 0, t: 0 }, inertia = 0;
 cv.addEventListener("pointerdown", e => {
+  if (e.isPrimary) { ptrs.clear(); gest = null; } // forget a finger iOS never reported as lifted
   cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); cancelAnimationFrame(anim); cancelAnimationFrame(inertia);
   if (ptrs.size === 1) {
     gest = { mode: "pan", sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y, moved: false, t: performance.now() };
@@ -1183,7 +1185,7 @@ function layout() {
   $("#distchip").style.bottom = (wide() ? (ch ? ch + 28 : 24) : S.ob.bottom + 12) + "px";
 }
 function go(where) { // tab bar: "plan" | "map" | "near"
-  const pg = $("#page");
+  const pg = $("#page"); syncSize();
   if (where === "map") { S.mapOn = true; renderAll(); return; }
   if (!S.mapOn && S.page === where && !pg.hidden) { pg.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (!pg.hidden) S.scroll[S.page] = pg.scrollTop;
@@ -1516,7 +1518,9 @@ new MutationObserver(() => { readColors(); draw(); }).observe(document.documentE
 window.addEventListener("resize", resize);
 window.addEventListener("orientationchange", () => setTimeout(resize, 300));
 const tick = () => { fetchLive(S.parkKey); if (onWaits()) fetchLive(S.waitKey, false, 55e3); renderHeader(); renderPage(); if (!S.sel) renderCard(); layout(); draw(); };
-document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+document.addEventListener("visibilitychange", () => { clearTimeout(pressTimer); ptrs.clear(); gest = null; if (!document.hidden) { syncSize(); setTimeout(syncSize, 400); tick(); } });
+window.addEventListener("pageshow", syncSize);
+new ResizeObserver(syncSize).observe(cv);
 setInterval(() => { if (!document.hidden) tick(); }, 60e3);
 
 readColors(); resize(); setTimeout(resize, 500);
