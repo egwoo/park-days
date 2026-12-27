@@ -194,6 +194,26 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--you); outli
 .livebox .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); transform: translateY(-1px); }
 .livebox.mid .dot { background: var(--gold); } .livebox.hi .dot { background: var(--accent); } .livebox.off .dot { background: var(--ink-3); } .livebox.show .dot { background: var(--show); }
 
+/* waits: every attraction, one tab per park */
+.parks { position: sticky; top: -4px; z-index: 2; background: var(--paper); margin: -4px -14px 0; padding: 6px 14px 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.parks button { min-height: 44px; padding: 4px; border-radius: 13px; font-size: 14px; font-weight: 650; line-height: 1.15; color: var(--ink-2); background: var(--card-solid); box-shadow: 0 1px 2px rgba(20,22,26,.06); }
+.parks button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.wsum { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px 10px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.wsum b { color: var(--ink); font-size: 15px; }
+.wsum .btn { flex: none; padding: 0 16px; min-height: 44px; font-size: 14px; }
+.wrow { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.wrow:last-child { border-bottom: 0; }
+.wrow .body { flex: 1; min-width: 0; }
+.wrow .name { font-weight: 650; font-size: 15.5px; line-height: 1.25; }
+.wrow .name svg { width: 13px; height: 13px; color: var(--gold); margin-left: 5px; vertical-align: -1px; }
+.wrow .meta { font-size: 13px; line-height: 1.35; color: var(--ink-2); margin-top: 2px; }
+.wrow .wnum { flex: none; min-width: 58px; padding: 6px 8px; border-radius: 11px; text-align: center; font: 800 19px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.wrow .wnum small { display: block; font: 650 11px/1 var(--f-ui); margin-top: 3px; }
+.wrow .wnum.txt { font: 700 13px/1.2 var(--f-ui); padding: 9px 8px; }
+.wmore summary { list-style: none; cursor: pointer; min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-weight: 650; font-size: 15px; }
+.wmore summary::-webkit-details-marker { display: none; }
+.wmore summary svg { color: var(--ink-3); transition: transform .2s; } .wmore[open] summary svg { transform: rotate(180deg); }
+
 /* plan */
 .plan { position: relative; }
 .prow { display: grid; grid-template-columns: 58px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); width: 100%; text-align: left; }
@@ -316,6 +336,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--you); outli
   <section class="card" id="card" aria-label="Selected place" hidden></section>
   <nav class="tabbar" id="tabbar" role="tablist">
     <button role="tab" data-go="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><path d="M4 6.2l1.2 1.2L7.4 5M4 11.7l1.2 1.2 2.2-2.4"/><circle cx="5.6" cy="17.5" r="1.3" fill="currentColor" stroke="none"/></svg><span>Plan</span></button>
+    <button role="tab" data-go="waits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg><span>Waits</span></button>
     <button role="tab" data-go="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Map</span></button>
     <button role="tab" data-go="near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span id="neartab">Places</span></button>
   </nav>
@@ -766,6 +787,7 @@ async function loadPark(key) {
   for (const pin of (saved.pins[key] || [])) S.items.push({ ...pin, cat: "pin", curated: false, mine: true });
   for (const it of S.items) it.snap = snap(m, it.x, it.y, true) || snap(m, it.x, it.y);
   S.lands = landLabels();
+  S.waitKey = key;
   S.scroll = {};
   refreshLoc(); recompute(); renderAll(); fitPark(false);
   fetchLive(key);
@@ -850,9 +872,10 @@ const nk = s => String(s).replace(/[™®©]/g, "").normalize("NFKD").toLowerCas
 const tzMin = iso => { const p = new Intl.DateTimeFormat("en-US", { timeZone: TRIP.tz, hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(iso));
   return +p.find(x => x.type === "hour").value * 60 + +p.find(x => x.type === "minute").value; };
 const clock = iso => { const t = fmtTime(tzMin(iso)); return `${t.hm} ${t.ap}`; };
-async function fetchLive(key, force) {
+const liveErr = {};
+async function fetchLive(key, force, maxAge = 4.5 * 60e3) {
   const id = LIVE_IDS[key], c = LIVE[key];
-  if (!id || liveBusy[key] || (!force && c && Date.now() - c.at < 4.5 * 60e3)) return;
+  if (!id || liveBusy[key] || (!force && c && Date.now() - c.at < maxAge)) return;
   liveBusy[key] = true;
   try {
     const [live, sched] = await Promise.all([fetch(LIVE_API + id + "/live").then(r => r.ok ? r.json() : Promise.reject()),
@@ -862,14 +885,16 @@ async function fetchLive(key, force) {
       .map(e => ({ n: e.name, t: e.entityType[0], s: e.status, q: e.queue || null, sh: (e.showtimes || []).map(x => x.startTime).filter(Boolean) }));
     const days = sched ? (sched.schedule || []).filter(d => TRIP.days.some(x => x.date === d.date) || d.date === orlandoDate())
       .map(d => ({ d: d.date, t: d.type, n: d.description || "", o: d.openingTime, c: d.closingTime })) : c && c.sched;
+    liveErr[key] = false;
     LIVE[key] = { at: Date.now(), ents, sched: days || null, schedAt: sched ? Date.now() : c && c.schedAt };
     try { localStorage.setItem("parkdays.live", JSON.stringify(LIVE)); } catch (e) {}
     delete liveMatch[key];
-    if (key === S.parkKey) { renderPage(); if (S.sel || !S.route) renderCard(); layout(); draw(); }
-  } catch (e) { /* offline, or a host that blocks the API (the artifact preview): keep whatever is cached */ }
-  finally { liveBusy[key] = false; }
+    if (key === S.parkKey || (onWaits() && key === S.waitKey)) { renderPage(); if (S.sel || !S.route) renderCard(); layout(); draw(); }
+  } catch (e) { /* offline, or a host that blocks the API (the artifact preview): keep whatever is cached */ liveErr[key] = true; }
+  finally { liveBusy[key] = false; if (onWaits() && key === S.waitKey) renderPage(); }
 }
 const liveMatch = {};
+const onWaits = () => S.page === "waits" && (!S.mapOn || wide());
 function liveFor(it) {
   const key = S.parkKey, c = LIVE[key];
   if (!it || !c || Date.now() - c.at > 3 * 3600e3 || !(it.cat === "ride" || it.cat === "show" || it.cat === "walk" || it.cat === "meet")) return null;
@@ -1162,6 +1187,7 @@ function go(where) { // tab bar: "plan" | "map" | "near"
   if (where === "map") { S.mapOn = true; renderAll(); return; }
   if (!S.mapOn && S.page === where && !pg.hidden) { pg.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (!pg.hidden) S.scroll[S.page] = pg.scrollTop;
+  if (where === "waits") { S.waitKey = S.parkKey; fetchLive(S.waitKey, false, 55e3); }
   S.page = where; S.mapOn = false; if (!wide()) { S.sel = null; S.route = null; }
   renderAll();
   const prev = S.scroll[where];
@@ -1177,9 +1203,10 @@ function renderHeader() {
   const day = currentDay(), p = dayParts(day.date), today = orlandoDate();
   $("#datechip").innerHTML = `<small>${p.wd}</small><b>${p.d}</b>`;
   $("#parkname").textContent = S.park.name;
-  $("#parksub").textContent = day.park ? `${p.mon} ${p.d} · ${S.park.theme}` : `${day.title} · showing ${S.park.short}`;
+  if (onWaits()) $("#parkname").textContent = "Wait times";
+  $("#parksub").textContent = onWaits() ? PARKS[S.waitKey].name : day.park ? `${p.mon} ${p.d} · ${S.park.theme}` : `${day.title} · showing ${S.park.short}`;
   const seg = $("#seg"), opts = day.park && day.alt ? [day.park, day.alt] : null;
-  seg.hidden = !opts;
+  seg.hidden = !opts || onWaits();
   if (opts) seg.innerHTML = opts.map(k => `<button data-park="${k}" aria-pressed="${k === S.parkKey}">${esc(PARKS[k].short)}</button>`).join("");
   const banner = $("#banner"), first = TRIP.days[0].date, daysTo = Math.round((new Date(first + "T12:00:00Z") - new Date(today + "T12:00:00Z")) / 864e5);
   if (S.loc && !S.loc.near && S.loc.gps) { banner.hidden = false; banner.innerHTML = `You're <b>${fmtDist(S.loc.off)}</b> from ${esc(S.park.short)}`; }
@@ -1209,7 +1236,7 @@ function renderTabs() {
 }
 function renderPage() {
   const pg = $("#page"); pg.dataset.kind = S.page;
-  pg.innerHTML = S.page === "plan" ? planHTML() : nearHTML();
+  pg.innerHTML = S.page === "plan" ? planHTML() : S.page === "waits" ? waitsHTML() : nearHTML();
 }
 function renderCard() {
   const c = $("#card");
@@ -1265,6 +1292,47 @@ function nearHTML() {
   const liveNote = S.filter === "waits" ? `<div class="locnote"><span>Standby waits right now, shortest first. Updated ${liveAgo()}.</span></div>` : "";
   return `<div class="chips">${chips.map(([k, l]) => `<button class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${l}</button>`).join("")}</div>${liveNote || hint}${pinHint}
     ${rows ? `<div class="group list">${rows}</div>` : f === "pins" ? "" : `<div class="empty">Nothing here yet.</div>`}${footHTML()}`;
+}
+/* Every attraction the live feed knows about, straight from the feed, so it works for any park on any day. */
+const WAIT_ORDER = ["epcot", "mk", "hs", "epic", "ioa", "usf"];
+function waitRow(e, key, fav) {
+  const q = e.q || {}, disney = PARKS[key].resort === "disney", bits = [], now = Date.now(), w = q.STANDBY && q.STANDBY.waitTime;
+  const next = e.sh.filter(t => new Date(t) > now - 5 * 60e3).map(clock), open = e.s === "OPERATING";
+  if (disney && open) for (const [p, name] of [[q.RETURN_TIME, "Lightning Lane"], [q.PAID_RETURN_TIME, "Single Pass"]]) if (p) {
+    const cost = p.price && p.price.formatted ? ` (${p.price.formatted.replace(/\.00$/, "")})` : "";
+    bits.push(p.state === "AVAILABLE" && p.returnStart ? `${name}${cost} next at ${clock(p.returnStart)}` : p.state === "FINISHED" ? `${name}${cost} sold out` : p.state === "TEMP_FULL" ? `${name}${cost} full for now` : "");
+  }
+  if (q.SINGLE_RIDER) bits.push(q.SINGLE_RIDER.waitTime != null ? `Single rider ${q.SINGLE_RIDER.waitTime} min` : "Has a single rider line");
+  let badge;
+  if (!open) badge = `<span class="wnum txt wt ${e.s === "DOWN" ? "hi" : "off"}">${e.s === "DOWN" ? "Down" : e.s === "REFURBISHMENT" ? "Refurb" : "Closed"}</span>`;
+  else if (w != null) { badge = `<span class="wnum wt ${w <= 20 ? "ok" : w <= 45 ? "mid" : "hi"}">${w}<small>min</small></span>`; }
+  else if (e.sh.length) { badge = `<span class="wnum txt wt ${next.length ? "show" : "off"}">${next[0] || "Done today"}</span>`; if (next.length > 1) bits.push(`Then ${next.slice(1, 4).join(", ")}`); }
+  else badge = `<span class="wnum txt wt ok">Open</span>`;
+  return `<div class="wrow"><div class="body"><div class="name">${esc(e.n.replace(/[™®©]/g, ""))}${fav ? SVG.star.replace("<svg", '<svg role="img" aria-label="Our pick"') : ""}</div>${bits.filter(Boolean).length ? `<div class="meta">${esc(bits.filter(Boolean).join(" · "))}</div>` : ""}</div>${badge}</div>`;
+}
+function waitsHTML() {
+  const key = S.waitKey, c = LIVE[key], P = PARKS[key], today = orlandoDate();
+  const tabs = `<div class="parks" role="tablist" aria-label="Parks">${WAIT_ORDER.map(k => `<button role="tab" data-wpark="${k}" aria-selected="${k === key}">${esc(PARKS[k].short)}</button>`).join("")}</div>`;
+  const foot = `<div class="foot">Waits come from <a href="https://themeparks.wiki" target="_blank" rel="noopener">themeparks.wiki</a> and refresh every minute while this is open. A star marks one of our picks.</div>`;
+  if (!c || Date.now() - c.at > 12 * 3600e3) return tabs + (liveErr[key] && !liveBusy[key]
+    ? `<div class="empty"><b>Couldn't get the waits.</b> Check your signal, then try again. If you opened this inside Claude, use the <a href="https://egwoo.github.io/park-days/" target="_blank" rel="noopener">web copy</a> instead, since live waits only work there.</div><button class="btn" data-refresh style="width:100%">Try again</button>`
+    : `<div class="empty">Getting the latest waits…</div>`) + foot;
+  const picks = P.items.filter(it => it.cat !== "food" && ((saved.picks[key] || {})[it.id] ?? it.pick)).flatMap(it => (it.live ? [].concat(it.live) : [it.name, it.osm]).filter(Boolean).map(nk)).filter(k => k.length >= 4);
+  const fav = e => { const n = nk(e.n); return picks.some(k => n === k || n.includes(k) || (n.length >= 8 && k.includes(n))); };
+  const W = e => e.q && e.q.STANDBY ? e.q.STANDBY.waitTime : null, open = e => e.s === "OPERATING", az = (a, b) => a.n.localeCompare(b.n), now = Date.now();
+  const nextT = e => { const t = e.sh.find(t => new Date(t) > now - 5 * 60e3); return t ? +new Date(t) : null; };
+  const A = c.ents.filter(e => e.t === "A"), X = c.ents.filter(e => e.t === "S"), shut = A.length && A.filter(e => e.s === "CLOSED").length > A.length * .7;
+  const wait = A.filter(e => open(e) && W(e) != null).sort((a, b) => W(a) - W(b) || az(a, b));
+  const down = A.filter(e => e.s === "DOWN").sort(az), walk = A.filter(e => open(e) && W(e) == null).sort(az), off = A.filter(e => !open(e) && e.s !== "DOWN").sort(az);
+  const meet = X.filter(e => open(e) && W(e) != null).sort((a, b) => W(a) - W(b) || az(a, b));
+  const shows = X.filter(e => e.s === "DOWN" || open(e) && W(e) == null).sort((a, b) => (nextT(a) ?? 9e15) - (nextT(b) ?? 9e15) || az(a, b)), gone = X.filter(e => !open(e) && e.s !== "DOWN").sort(az);
+  const sec = (t, l) => l.length ? `<div class="label">${t}</div><div class="group">${l.map(e => waitRow(e, key, fav(e))).join("")}</div>` : "";
+  const lh = liveHours(key, today), old = liveErr[key] || Date.now() - c.at > 10 * 60e3;
+  const sum = shut ? "Park closed right now" : `${wait.length} attractions posting waits${down.length ? `, ${down.length} down` : ""}`;
+  const rest = [...off, ...gone];
+  return `${tabs}<div class="wsum"><span><b>${sum}</b><br>${lh ? `Today ${esc(lh.hours)} · ` : ""}${old ? "Last update " : "Updated "}${liveAgo(key)}</span><button class="btn" data-refresh ${liveBusy[key] ? "disabled" : ""}>${liveBusy[key] ? "Updating…" : "Refresh"}</button></div>
+    ${shut ? "" : sec("Down right now", down) + sec("Attractions, shortest wait first", wait) + sec("Meet characters", meet) + sec("Shows, next one first", shows) + sec("Open, no wait posted", walk)}
+    ${rest.length ? `<div class="label">Not running</div><details class="group wmore" ${S.waitMore ? "open" : ""}><summary>${rest.length} closed or not today<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>${rest.map(e => waitRow(e, key, fav(e))).join("")}</details>` : ""}${foot}`;
 }
 function prepHTML() {
   const today = orlandoDate(); if (!TRIP.prep || today >= TRIP.days[0].date) return "";
@@ -1409,6 +1477,9 @@ $("#tabbar").addEventListener("click", e => { const b = e.target.closest("[data-
 const onPanel = e => {
   const t = e.target;
   const g = t.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
+  const wp = t.closest("[data-wpark]"); if (wp) { S.waitKey = wp.dataset.wpark; S.waitMore = false; fetchLive(S.waitKey, false, 55e3); renderAll(); $("#page").scrollTop = 0; return; }
+  if (t.closest("[data-refresh]")) { fetchLive(S.waitKey, true); renderPage(); return; }
+  if (t.closest(".wmore summary")) { S.waitMore = !t.closest(".wmore").open; return; }
   const f = t.closest("[data-filter]"); if (f) { S.filter = f.dataset.filter; renderPage(); return; }
   if (t.closest("[data-locate]")) { $("#locbtn").click(); return; }
   if (t.closest("[data-close]")) { S.sel = null; renderAll(); return; }
@@ -1444,7 +1515,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { re
 new MutationObserver(() => { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 window.addEventListener("resize", resize);
 window.addEventListener("orientationchange", () => setTimeout(resize, 300));
-const tick = () => { fetchLive(S.parkKey); renderHeader(); renderPage(); if (!S.sel) renderCard(); layout(); draw(); };
+const tick = () => { fetchLive(S.parkKey); if (onWaits()) fetchLive(S.waitKey, false, 55e3); renderHeader(); renderPage(); if (!S.sel) renderCard(); layout(); draw(); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 setInterval(() => { if (!document.hidden) tick(); }, 60e3);
 
