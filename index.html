@@ -814,14 +814,14 @@ async function loadIndex(key) {
   catch (e) { /* offline: our own list still works */ } finally { idxBusy[key] = false; }
 }
 function buildItems(key, raw) {
-  const place = raw.place, pois = raw.pois.map(([n, c, x, y]) => ({ name: n, cat: c, x: x / 10, y: y / 10 }));
+  const place = raw.place, pois = raw.pois.map(([n, c, x, y, ex = x, ey = y]) => ({ name: n, cat: c, x: x / 10, y: y / 10, ex: ex / 10, ey: ey / 10 })); // ex, ey = where you walk up
   const items = PARKS[key].items.filter(it => place[it.id]).map(it => ({ ...it, name: it.name || it.osm, x: place[it.id][0], y: place[it.id][1], curated: true, pk: key }));
   const have = new Set(items.map(i => norm(i.name)));
   for (const p of pois) {
     if (!p.name && p.cat !== "wc") continue;
     if (p.name && [...have].some(h => h === norm(p.name) || norm(p.name).startsWith(h) || h.startsWith(norm(p.name)))) continue;
     if (p.cat === "sight" && !p.name) continue;
-    items.push({ id: "osm:" + p.cat + ":" + Math.round(p.x) + ":" + Math.round(p.y), name: p.name ? p.name.split(";").map(x => x.trim()).filter(Boolean).join(" · ") : "Restroom", cat: p.cat, x: p.x, y: p.y, curated: false, pk: key });
+    items.push({ id: "osm:" + p.cat + ":" + Math.round(p.x) + ":" + Math.round(p.y), name: p.name ? p.name.split(";").map(x => x.trim()).filter(Boolean).join(" · ") : "Restroom", cat: p.cat, x: p.ex, y: p.ey, curated: false, pk: key });
   }
   for (const pin of (saved.pins[key] || [])) items.push({ ...pin, cat: "pin", curated: false, mine: true, pk: key });
   return items;
