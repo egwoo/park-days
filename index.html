@@ -120,7 +120,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--you); outli
 .label { font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 18px 4px 8px; }
 .hero { background: var(--card-solid); border-radius: 18px; padding: 14px 14px 14px 16px; box-shadow: 0 1px 2px rgba(20,22,26,.06); }
 .hero .next { padding: 0; border: 0; margin: 0; }
-.page .chips { position: sticky; top: -4px; z-index: 2; background: var(--paper); margin: -4px -14px 0; padding: 6px 14px 10px; }
+.sbar { position: sticky; top: -4px; z-index: 2; background: var(--paper); margin: -4px -14px 0; padding: 4px 14px 0; }
+.sbar[hidden] { display: none; }
+.sbox { position: relative; display: block; }
+.sbox > svg { position: absolute; left: 14px; top: 50%; margin-top: -10px; width: 20px; height: 20px; color: var(--ink-3); pointer-events: none; }
+.sbox input { width: 100%; height: 48px; padding: 0 48px 0 42px; border-radius: 15px; border: 1px solid var(--line); background: var(--card-solid); color: var(--ink); font: 600 17px var(--f-ui);
+  -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; box-shadow: 0 1px 2px rgba(20,22,26,.06); }
+.sbox input::placeholder { color: var(--ink-3); font-weight: 500; opacity: 1; }
+.sbox input::-webkit-search-cancel-button { display: none; }
+.sbox button { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink-2); }
+.sbox button[hidden] { display: none; }
+.sbar .chips { margin: 0 -14px; padding: 8px 14px 10px; align-items: center; }
+.sbar .chips[hidden] { display: none; }
+.sbar .chip { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.parksel { flex: none; position: relative; display: flex; align-items: center; }
+.parksel select { min-height: 40px; padding: 0 32px 0 14px; border-radius: 999px; border: 0; font: 700 16px var(--f-ui); -webkit-appearance: none; appearance: none; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.parksel svg { position: absolute; right: 11px; pointer-events: none; color: var(--accent); }
+.sgap { height: 10px; }
 .page .empty { padding: 8px 4px 12px; }
 .page .foot { padding: 16px 4px 0; }
 .locnote { display: flex; align-items: center; gap: 10px; justify-content: space-between; background: color-mix(in srgb, var(--you) 9%, transparent);
@@ -194,14 +210,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--you); outli
 .livebox .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); transform: translateY(-1px); }
 .livebox.mid .dot { background: var(--gold); } .livebox.hi .dot { background: var(--accent); } .livebox.off .dot { background: var(--ink-3); } .livebox.show .dot { background: var(--show); }
 
-/* waits: every attraction, one tab per park */
-.parks { position: sticky; top: -4px; z-index: 2; background: var(--paper); margin: -4px -14px 0; padding: 6px 14px 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.parks button { min-height: 44px; padding: 4px; border-radius: 13px; font-size: 14px; font-weight: 650; line-height: 1.15; color: var(--ink-2); background: var(--card-solid); box-shadow: 0 1px 2px rgba(20,22,26,.06); }
-.parks button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+/* waits: every attraction in the chosen park */
 .wsum { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px 10px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
 .wsum b { color: var(--ink); font-size: 15px; }
 .wsum .btn { flex: none; padding: 0 16px; min-height: 44px; font-size: 14px; }
-.wrow { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.wrow { width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .wrow:last-child { border-bottom: 0; }
 .wrow .body { flex: 1; min-width: 0; }
 .wrow .name { font-weight: 650; font-size: 15.5px; line-height: 1.25; }
@@ -298,7 +311,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--you); outli
 @media (min-width: 760px) {
   .page, .page[hidden] { display: block !important; left: max(16px, env(safe-area-inset-left, 0px)); right: auto; width: 400px; top: calc(var(--toph) + 4px); bottom: 16px;
     border-radius: 24px; box-shadow: var(--shadow); padding: 14px 14px calc(var(--tabh) + 20px); }
-  .page .chips { top: -14px; }
+  .sbar { top: -14px; }
   .tabbar { left: max(16px, env(safe-area-inset-left, 0px)); right: auto; width: 400px; bottom: 16px; border-radius: 0 0 24px 24px; padding-bottom: 6px; }
   .tabbar [data-go="map"] { display: none; }
   #app[data-screen="list"] .top { background: none; padding-bottom: 0; }
@@ -332,13 +345,21 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--you); outli
     </button>
   </div>
   <div class="distchip" id="distchip" hidden></div>
-  <section class="page" id="page" aria-label="Plan and places" hidden></section>
+  <section class="page" id="page" aria-label="Plan and search" hidden>
+    <div class="sbar" id="sbar" hidden>
+      <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500l5 5"/></svg>
+        <input id="q" type="search" placeholder="Search rides, food, shows" aria-label="Search all parks" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button id="qx" aria-label="Clear search" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="chips" id="schips"><label class="parksel"><select id="parksel" aria-label="Park"></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></label></div>
+      <div class="sgap" id="sgap" hidden></div>
+    </div>
+    <div id="pbody"></div>
+  </section>
   <section class="card" id="card" aria-label="Selected place" hidden></section>
   <nav class="tabbar" id="tabbar" role="tablist">
     <button role="tab" data-go="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><path d="M4 6.2l1.2 1.2L7.4 5M4 11.7l1.2 1.2 2.2-2.4"/><circle cx="5.6" cy="17.5" r="1.3" fill="currentColor" stroke="none"/></svg><span>Plan</span></button>
-    <button role="tab" data-go="waits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg><span>Waits</span></button>
     <button role="tab" data-go="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5L15 20l-6-2.5L3.5 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Map</span></button>
-    <button role="tab" data-go="near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span id="neartab">Places</span></button>
+    <button role="tab" data-go="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Search</span></button>
   </nav>
 </div>
 
@@ -661,7 +682,7 @@ const persist = () => store.save(saved);
 
 const S = {
   parkKey: null, park: null, map: null, items: [], dayIdx: 0,
-  view: { x: 0, y: 0, s: 1 }, sel: null, page: "plan", mapOn: true, filter: "picks", scroll: {},
+  view: { x: 0, y: 0, s: 1 }, sel: null, page: "plan", mapOn: true, filter: null, q: "", waitKey: null, scroll: {},
   loc: null, locMode: "off", heading: null, route: null, dist: null,
   ob: { top: 110, bottom: 220, tab: 64, left: 0 }, w: 0, h: 0, dpr: 1, maps: {}
 };
@@ -775,22 +796,35 @@ async function loadPark(key) {
   }
   const m = S.maps[key], P = PARKS[key];
   S.parkKey = key; S.park = P; S.map = m; S.sel = null; S.route = null; S.D = null;
-  const place = m.raw.place;
-  S.items = P.items.filter(it => place[it.id]).map(it => ({ ...it, name: it.name || it.osm, x: place[it.id][0], y: place[it.id][1], curated: true }));
-  const have = new Set(S.items.map(i => norm(i.name)));
-  for (const p of m.pois) {
-    if (!p.name && p.cat !== "wc") continue;
-    if (p.name && [...have].some(h => h === norm(p.name) || norm(p.name).startsWith(h) || h.startsWith(norm(p.name)))) continue;
-    if (p.cat === "sight" && !p.name) continue;
-    S.items.push({ id: "osm:" + p.cat + ":" + Math.round(p.x) + ":" + Math.round(p.y), name: p.name ? p.name.split(";").map(x => x.trim()).filter(Boolean).join(" · ") : "Restroom", cat: p.cat, x: p.x, y: p.y, curated: false });
-  }
-  for (const pin of (saved.pins[key] || [])) S.items.push({ ...pin, cat: "pin", curated: false, mine: true });
+  S.items = buildItems(key, m.raw);
   for (const it of S.items) it.snap = snap(m, it.x, it.y, true) || snap(m, it.x, it.y);
   S.lands = landLabels();
-  S.waitKey = key;
+  S.waitKey = key; delete IDX[key];
   S.scroll = {};
   refreshLoc(); recompute(); renderAll(); fitPark(false);
   fetchLive(key);
+}
+/* Places in any park, so search covers parks whose map isn't on screen. */
+const IDX = {}, idxBusy = {};
+const itemsOf = key => key === S.parkKey ? S.items : IDX[key] || PARKS[key].items.map(it => ({ ...it, name: it.name || it.osm, curated: true, pk: key }));
+async function loadIndex(key) {
+  if (key === S.parkKey || IDX[key] || idxBusy[key]) return;
+  idxBusy[key] = true;
+  try { const raw = S.maps[key] ? S.maps[key].raw : await fetch(`maps/${key}.json`).then(r => r.ok ? r.json() : Promise.reject()); IDX[key] = buildItems(key, raw); if (onSearch()) renderPage(); }
+  catch (e) { /* offline: our own list still works */ } finally { idxBusy[key] = false; }
+}
+function buildItems(key, raw) {
+  const place = raw.place, pois = raw.pois.map(([n, c, x, y]) => ({ name: n, cat: c, x: x / 10, y: y / 10 }));
+  const items = PARKS[key].items.filter(it => place[it.id]).map(it => ({ ...it, name: it.name || it.osm, x: place[it.id][0], y: place[it.id][1], curated: true, pk: key }));
+  const have = new Set(items.map(i => norm(i.name)));
+  for (const p of pois) {
+    if (!p.name && p.cat !== "wc") continue;
+    if (p.name && [...have].some(h => h === norm(p.name) || norm(p.name).startsWith(h) || h.startsWith(norm(p.name)))) continue;
+    if (p.cat === "sight" && !p.name) continue;
+    items.push({ id: "osm:" + p.cat + ":" + Math.round(p.x) + ":" + Math.round(p.y), name: p.name ? p.name.split(";").map(x => x.trim()).filter(Boolean).join(" · ") : "Restroom", cat: p.cat, x: p.x, y: p.y, curated: false, pk: key });
+  }
+  for (const pin of (saved.pins[key] || [])) items.push({ ...pin, cat: "pin", curated: false, mine: true, pk: key });
+  return items;
 }
 function norm(s) { return String(s).toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\b(the|a|of|and)\b/g, "").replace(/\s+/g, " ").trim(); }
 function landLabels() {
@@ -798,8 +832,9 @@ function landLabels() {
   for (const it of S.items) if (it.curated && it.land) (by[it.land] = by[it.land] || []).push(it);
   return Object.entries(by).filter(([, a]) => a.length >= 2).map(([name, a]) => ({ name, x: a.reduce((s, i) => s + i.x, 0) / a.length, y: a.reduce((s, i) => s + i.y, 0) / a.length }));
 }
-const isPick = it => it.mine ? true : (saved.picks[S.parkKey]?.[it.id] ?? !!it.pick);
-const isDone = it => !!saved.done[S.parkKey]?.[it.id];
+const isPick = it => it.mine ? true : (saved.picks[pkOf(it)]?.[it.id] ?? !!it.pick);
+const pkOf = it => it.pk || S.parkKey;
+const isDone = it => !!saved.done[pkOf(it)]?.[it.id];
 function setPick(it, v) { (saved.picks[S.parkKey] = saved.picks[S.parkKey] || {})[it.id] = v; persist(); renderAll(); }
 function setDone(it, v) { (saved.done[S.parkKey] = saved.done[S.parkKey] || {})[it.id] = v; persist(); renderAll(); }
 
@@ -889,14 +924,14 @@ async function fetchLive(key, force, maxAge = 4.5 * 60e3) {
     LIVE[key] = { at: Date.now(), ents, sched: days || null, schedAt: sched ? Date.now() : c && c.schedAt };
     try { localStorage.setItem("parkdays.live", JSON.stringify(LIVE)); } catch (e) {}
     delete liveMatch[key];
-    if (key === S.parkKey || (onWaits() && key === S.waitKey)) { renderPage(); if (S.sel || !S.route) renderCard(); layout(); draw(); }
+    if (key === S.parkKey || (onSearch() && (S.q || key === S.waitKey))) { renderPage(); if (S.sel || !S.route) renderCard(); layout(); draw(); }
   } catch (e) { /* offline, or a host that blocks the API (the artifact preview): keep whatever is cached */ liveErr[key] = true; }
-  finally { liveBusy[key] = false; if (onWaits() && key === S.waitKey) renderPage(); }
+  finally { liveBusy[key] = false; if (onSearch() && key === S.waitKey) renderPage(); }
 }
 const liveMatch = {};
-const onWaits = () => S.page === "waits" && (!S.mapOn || wide());
+const onSearch = () => S.page === "search" && (!S.mapOn || wide());
 function liveFor(it) {
-  const key = S.parkKey, c = LIVE[key];
+  const key = it && pkOf(it), c = LIVE[key];
   if (!it || !c || Date.now() - c.at > 3 * 3600e3 || !(it.cat === "ride" || it.cat === "show" || it.cat === "walk" || it.cat === "meet")) return null;
   const m = liveMatch[key] || (liveMatch[key] = {});
   if (it.id in m) return m[it.id];
@@ -911,7 +946,7 @@ function liveFor(it) {
 function liveState(it) { // → { kind, label, sub, lvl, wait } or null
   const e = liveFor(it); if (!e) return null;
   if (e.s === "REFURBISHMENT") return { kind: "off", label: "Refurb", lvl: "off" };
-  if (e.s === "CLOSED") { const c = LIVE[S.parkKey], rides = c.ents.filter(x => x.t === "A");
+  if (e.s === "CLOSED") { const c = LIVE[pkOf(it)], rides = c.ents.filter(x => x.t === "A");
     if (c.closedAll ?? (c.closedAll = rides.filter(x => x.s === "CLOSED").length > rides.length * .7)) return null; // the whole park is closed for the night
     return { kind: "off", label: "Closed", lvl: "off" }; }
   if (e.s === "DOWN") return { kind: "off", label: "Down", lvl: "off" };
@@ -1184,12 +1219,12 @@ function layout() {
   $("#fabs").style.bottom = (wide() ? (ch ? ch + 28 : 24) : S.ob.bottom + 12) + "px";
   $("#distchip").style.bottom = (wide() ? (ch ? ch + 28 : 24) : S.ob.bottom + 12) + "px";
 }
-function go(where) { // tab bar: "plan" | "map" | "near"
+function go(where) { // tab bar: "plan" | "map" | "search"
   const pg = $("#page"); syncSize();
   if (where === "map") { S.mapOn = true; renderAll(); return; }
   if (!S.mapOn && S.page === where && !pg.hidden) { pg.scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (!pg.hidden) S.scroll[S.page] = pg.scrollTop;
-  if (where === "waits") { S.waitKey = S.parkKey; fetchLive(S.waitKey, false, 55e3); }
+  if (where === "search") { if (!S.waitKey) S.waitKey = S.parkKey; fetchLive(S.waitKey, false, 55e3); }
   S.page = where; S.mapOn = false; if (!wide()) { S.sel = null; S.route = null; }
   renderAll();
   const prev = S.scroll[where];
@@ -1205,24 +1240,24 @@ function renderHeader() {
   const day = currentDay(), p = dayParts(day.date), today = orlandoDate();
   $("#datechip").innerHTML = `<small>${p.wd}</small><b>${p.d}</b>`;
   $("#parkname").textContent = S.park.name;
-  if (onWaits()) $("#parkname").textContent = "Wait times";
-  $("#parksub").textContent = onWaits() ? PARKS[S.waitKey].name : day.park ? `${p.mon} ${p.d} · ${S.park.theme}` : `${day.title} · showing ${S.park.short}`;
+  $("#parksub").textContent = day.park ? `${p.mon} ${p.d} · ${S.park.theme}` : `${day.title} · showing ${S.park.short}`;
   const seg = $("#seg"), opts = day.park && day.alt ? [day.park, day.alt] : null;
-  seg.hidden = !opts || onWaits();
+  seg.hidden = !opts;
   if (opts) seg.innerHTML = opts.map(k => `<button data-park="${k}" aria-pressed="${k === S.parkKey}">${esc(PARKS[k].short)}</button>`).join("");
   const banner = $("#banner"), first = TRIP.days[0].date, daysTo = Math.round((new Date(first + "T12:00:00Z") - new Date(today + "T12:00:00Z")) / 864e5);
   if (S.loc && !S.loc.near && S.loc.gps) { banner.hidden = false; banner.innerHTML = `You're <b>${fmtDist(S.loc.off)}</b> from ${esc(S.park.short)}`; }
   else if (daysTo > 0) { banner.hidden = false; banner.innerHTML = `Preview · trip starts in <b>${daysTo} day${daysTo === 1 ? "" : "s"}</b>`; }
   else banner.hidden = true;
 }
+const distOf = it => pkOf(it) === S.parkKey ? S.dist?.[it.id] : null;
 function itemRow(it, opts = {}) {
-  const col = it.mine ? "var(--ink)" : `var(${CAT[it.cat]?.color || "--walk"})`, d = S.dist[it.id];
-  const tags = [];
+  const col = it.mine ? "var(--ink)" : `var(${CAT[it.cat]?.color || "--walk"})`, d = distOf(it);
+  const tags = opts.pre ? [esc(opts.pre)] : [];
   const wt = waitTag(it); if (wt) tags.push(wt);
   if (it.land && opts.land !== false) tags.push(esc(it.land));
   if (it.h) tags.push(heightTag(it.h));
   if (it.ll && it.ll !== "No Express") tags.push(`<span class="tag ll">${esc(it.ll)}</span>`);
-  return `<button class="row ${isDone(it) ? "done" : ""}" data-item="${esc(it.id)}">
+  return `<button class="row ${isDone(it) ? "done" : ""}" data-item="${esc(it.id)}" data-pk="${pkOf(it)}">
     <span class="ic" style="background:${col}">${icon(it.cat)}${isPick(it) && !it.mine && !isDone(it) ? `<span class="star">${SVG.star}</span>` : ""}</span>
     <span class="body"><span class="name">${esc(it.name)}</span><span class="meta">${tags.join("")}</span></span>
     <span class="right">${d != null && isFinite(d) ? `<span class="mins">${walkMin(d)}<small>min</small></span>` : ""}</span></button>`;
@@ -1234,11 +1269,12 @@ function heightTag(h) {
 function renderTabs() {
   const active = S.mapOn && !wide() ? "map" : S.page;
   for (const b of document.querySelectorAll("#tabbar [data-go]")) b.setAttribute("aria-selected", b.dataset.go === active);
-  $("#neartab").textContent = S.D ? "Nearby" : "Places";
 }
 function renderPage() {
   const pg = $("#page"); pg.dataset.kind = S.page;
-  pg.innerHTML = S.page === "plan" ? planHTML() : S.page === "waits" ? waitsHTML() : nearHTML();
+  const on = S.page === "search"; $("#sbar").hidden = !on; // the search box itself is never rebuilt, so typing and the keyboard survive live updates
+  if (on) renderSearchBar();
+  $("#pbody").innerHTML = on ? searchHTML() : planHTML();
 }
 function renderCard() {
   const c = $("#card");
@@ -1277,27 +1313,89 @@ function planHTML() {
   return `${prepHTML()}<div class="hero">${nextHTML()}</div><div class="protect" style="margin-top:10px"><b>If the day backs up:</b> ${esc(S.park.protect)}</div>
     <div class="label">${p.wd} ${p.mon} ${p.d} · ${esc(hours)}</div><div class="group plan">${rows}</div>${footHTML()}`;
 }
-function nearHTML() {
-  const hasLive = S.items.some(it => liveState(it)?.kind === "wait");
-  if (S.filter === "waits" && !hasLive) S.filter = "picks";
-  const f = S.filter, pins = S.items.filter(it => it.mine);
-  const chips = [["picks", "Our picks"], ...(hasLive ? [["waits", "Short waits"]] : []), ["ride", "Rides"], ["show", "Shows"], ["food", "Food"], ["wc", "Restrooms"], ["pins", `Pins${pins.length ? " " + pins.length : ""}`], ["all", "Everything"]];
-  let list = S.filter === "waits" ? S.items.filter(it => liveState(it)?.kind === "wait") : f === "pins" ? pins : S.items.filter(it => !it.mine && (f === "all" ? it.cat !== "wc" : f === "picks" ? isPick(it) : f === "show" ? (it.cat === "show" || it.cat === "meet") : it.cat === f));
-  if (S.filter === "waits") list.sort((a, b) => liveState(a).wait - liveState(b).wait || (S.dist?.[a.id] ?? 0) - (S.dist?.[b.id] ?? 0));
-  else if (S.D) list.sort((a, b) => (S.dist[a.id] ?? 1e9) - (S.dist[b.id] ?? 1e9));
+/* ---------- Search tab: a search box over every park, live waits, and browsing by type ---------- */
+const hasWaits = key => LIVE[key] && Date.now() - LIVE[key].at < 12 * 3600e3;
+const filterNow = () => S.filter || (hasWaits(S.waitKey) || !liveErr[S.waitKey] ? "waits" : "picks");
+function renderSearchBar() {
+  const q = $("#q"), sel = $("#parksel"), row = $("#schips"), pins = itemsOf(S.waitKey).filter(it => it.mine).length, f = filterNow();
+  if (!sel.options.length) sel.innerHTML = WAIT_ORDER.map(k => `<option value="${k}">${esc(PARKS[k].short)}</option>`).join("");
+  if (sel.value !== S.waitKey) sel.value = S.waitKey;
+  if (q.value !== S.q) q.value = S.q;
+  $("#qx").hidden = !S.q; row.hidden = !!S.q.trim(); $("#sgap").hidden = !row.hidden;
+  const chips = [["waits", "Waits"], ["picks", "Our picks"], ["ride", "Rides"], ["show", "Shows"], ["food", "Food"], ["wc", "Restrooms"], ["pins", `Pins${pins ? " " + pins : ""}`], ["all", "Everything"]];
+  const html = chips.map(([k, l]) => `<button class="chip" data-filter="${k}" aria-pressed="${f === k}">${l}</button>`).join("");
+  if (row.dataset.html !== html) { row.dataset.html = html; row.querySelectorAll(".chip").forEach(b => b.remove()); row.insertAdjacentHTML("beforeend", html); }
+}
+const searchHTML = () => S.q.trim() ? resultsHTML() : filterNow() === "waits" ? waitsHTML() : placesHTML(filterNow());
+const byDist = (a, b) => (distOf(a) ?? 1e9) - (distOf(b) ?? 1e9);
+function placesHTML(f) {
+  const key = S.waitKey, here = key === S.parkKey, P = PARKS[key];
+  let list = itemsOf(key).filter(it => f === "pins" ? it.mine : !it.mine && (f === "all" ? it.cat !== "wc" : f === "picks" ? isPick(it) : f === "show" ? (it.cat === "show" || it.cat === "meet") : it.cat === f));
+  if (here && S.D) list.sort(byDist);
   else list.sort((a, b) => (b.curated - a.curated) || (isPick(b) - isPick(a)) || a.name.localeCompare(b.name));
-  if (f === "wc") list = list.slice(0, S.D ? 6 : 12);
-  const hint = S.D ? "" : S.loc && !S.loc.near ? `<div class="locnote">You're ${fmtDist(S.loc.off)} from ${esc(S.park.short)}. Walking times show up once you're there.</div>`
+  if (f === "wc") list = list.slice(0, here && S.D ? 6 : 12);
+  const hint = !here || S.D ? "" : S.loc && !S.loc.near ? `<div class="locnote">You're ${fmtDist(S.loc.off)} from ${esc(P.short)}. Walking times show up once you're there.</div>`
     : `<div class="locnote"><span>Turn on location to sort by walking time.</span><button class="btn" data-locate>Turn on</button></div>`;
   const pinHint = f === "pins" ? `<div class="empty"><b>Long-press anywhere on the map</b> to drop a pin: where you parked the stroller, a meeting spot, a snack cart to come back to.</div>` : "";
   const rows = list.map(it => itemRow(it, f === "pins" ? { land: false } : {})).join("");
-  const liveNote = S.filter === "waits" ? `<div class="locnote"><span>Standby waits right now, shortest first. Updated ${liveAgo()}.</span></div>` : "";
-  return `<div class="chips">${chips.map(([k, l]) => `<button class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${l}</button>`).join("")}</div>${liveNote || hint}${pinHint}
-    ${rows ? `<div class="group list">${rows}</div>` : f === "pins" ? "" : `<div class="empty">Nothing here yet.</div>`}${footHTML()}`;
+  return `${hint}${pinHint}${rows ? `<div class="group list">${rows}</div>` : f === "pins" ? "" : `<div class="empty">Nothing here yet.</div>`}${footHTML()}`;
+}
+const words = s => String(s).normalize("NFKD").replace(/[\u0300-\u036f'’™®©]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const ALSO = { wc: "restroom bathroom toilet", food: "food eat restaurant snack", meet: "meet character", ride: "ride", show: "show", pin: "pin" };
+function near1(a, b) { // same word give or take one typo (a letter wrong, missing, extra, or two swapped)
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+function scoreText(q, toks, name, side, note, loose) { // lower is better, null = no match
+  const n = words(name), nw = n.split(" "), sd = words(side), sw = sd.split(" "), nt = " " + words(note);
+  if (!loose && n.replace(/ /g, "").includes(q.replace(/ /g, ""))) return n.startsWith(q) ? 0 : (" " + n).includes(" " + q) ? 1 : 2;
+  let worst = 0;
+  for (const t of toks) {
+    const s = nw.some(w => w.startsWith(t)) ? 2 : t.length > 2 && n.includes(t) ? 3 : sw.some(w => w.startsWith(t)) ? 4 : t.length > 2 && nt.includes(" " + t) ? 6
+      : loose && t.length > 3 && nw.some(w => near1(t, w) || w.length > t.length && near1(t, w.slice(0, t.length))) ? 5 : null;
+    if (s == null) return null; worst = Math.max(worst, s);
+  }
+  return worst;
+}
+function findIn(key, q, loose) { // → rows: { s, it } for a place on the map, { s, e } for something only the live feed knows
+  const toks = q.split(" "), out = [], used = new Set(), c = hasWaits(key) ? LIVE[key] : null;
+  for (const it of itemsOf(key)) {
+    const e = liveFor(it); if (e) used.add(e);
+    const s = scoreText(q, toks, it.name, [it.osm || "", it.land || "", ...[].concat(it.live || []), ALSO[it.cat] || ""].join(" "), it.note || "", loose);
+    if (s != null) out.push({ s, it, n: it.name });
+  }
+  if (c) for (const e of c.ents) if (!used.has(e)) { const s = scoreText(q, toks, e.n, e.t === "S" ? "show meet character" : "ride attraction", "", loose); if (s != null) out.push({ s, e, n: e.n }); }
+  return out.sort((a, b) => a.s - b.s || (a.it && b.it ? byDist(a.it, b.it) || (b.it.curated - a.it.curated) || (isPick(b.it) - isPick(a.it)) : a.it ? -1 : b.it ? 1 : 0) || a.n.localeCompare(b.n));
+}
+function resultsHTML() {
+  const q = words(S.q), order = [S.waitKey, ...WAIT_ORDER.filter(k => k !== S.waitKey)];
+  if (!q) return `<div class="empty">Type a ride, a food, a show, or a word like “coaster”.</div>`;
+  const wc = x => x.it && x.it.cat === "wc";
+  const run = loose => order.map((k, i) => ({ k, rows: findIn(k, q, loose).filter(x => !i || !wc(x)).slice(0, i ? 8 : 40) })).filter(g => g.rows.length);
+  let groups = run(false), loose = false; if (!groups.length) { groups = run(true); loose = groups.length > 0; }
+  // "tron" shouldn't list Astronomica: for short words, mid-word hits only count when nothing starts with what was typed.
+  if (q.length < 5 && groups.some(g => g.rows[0].s <= 1)) groups = groups.map(g => ({ ...g, rows: g.rows.filter(x => x.s !== 2 && x.s !== 3) })).filter(g => g.rows.length);
+  // Put a park with a real name match ahead of the chosen park when that one only matches in the fine print.
+  groups.sort((a, b) => (a.rows[0].s >= 4) - (b.rows[0].s >= 4));
+  if (!groups.length) return `<div class="empty"><b>Nothing matches “${esc(S.q.trim())}”.</b> Try fewer letters, or one word of the name.</div>`;
+  return (loose ? `<div class="empty">No exact match. Did you mean one of these?</div>` : "") + groups.map(g => `<div class="label">${esc(PARKS[g.k].name)}</div><div class="group list">${g.rows.map(x => x.it ? itemRow(x.it) : waitRow(x.e, g.k)).join("")}</div>`).join("") + footHTML();
+}
+async function openPlace(id, key) { // a row can belong to a park whose map isn't loaded yet
+  $("#q").blur();
+  if (key && key !== S.parkKey) {
+    const i = TRIP.days.findIndex(d => d.park === key || d.alt === key), q = S.q, f = S.filter; if (i < 0) return;
+    if (i !== S.dayIdx) await goDay(i);
+    if (S.parkKey !== key) await switchPark(key);
+    if (S.parkKey !== key) return;
+    S.q = q; S.filter = f; const p = dayParts(TRIP.days[i].date);
+    toast(`Now showing ${PARKS[key].name}, ${p.mon} ${p.d}. Tap the date to switch back.`);
+  }
+  const it = S.items.find(x => x.id === id); if (it) select(it);
 }
 /* Every attraction the live feed knows about, straight from the feed, so it works for any park on any day. */
 const WAIT_ORDER = ["epcot", "mk", "hs", "epic", "ioa", "usf"];
-function waitRow(e, key, fav) {
+function waitRow(e, key, fav, it) {
   const q = e.q || {}, disney = PARKS[key].resort === "disney", bits = [], now = Date.now(), w = q.STANDBY && q.STANDBY.waitTime;
   const next = e.sh.filter(t => new Date(t) > now - 5 * 60e3).map(clock), open = e.s === "OPERATING";
   if (disney && open) for (const [p, name] of [[q.RETURN_TIME, "Lightning Lane"], [q.PAID_RETURN_TIME, "Single Pass"]]) if (p) {
@@ -1310,15 +1408,18 @@ function waitRow(e, key, fav) {
   else if (w != null) { badge = `<span class="wnum wt ${w <= 20 ? "ok" : w <= 45 ? "mid" : "hi"}">${w}<small>min</small></span>`; }
   else if (e.sh.length) { badge = `<span class="wnum txt wt ${next.length ? "show" : "off"}">${next[0] || "Done today"}</span>`; if (next.length > 1) bits.push(`Then ${next.slice(1, 4).join(", ")}`); }
   else badge = `<span class="wnum txt wt ok">Open</span>`;
-  return `<div class="wrow"><div class="body"><div class="name">${esc(e.n.replace(/[™®©]/g, ""))}${fav ? SVG.star.replace("<svg", '<svg role="img" aria-label="Our pick"') : ""}</div>${bits.filter(Boolean).length ? `<div class="meta">${esc(bits.filter(Boolean).join(" · "))}</div>` : ""}</div>${badge}</div>`;
+  const d = it && distOf(it); if (d != null && isFinite(d)) bits.unshift(`${walkMin(d)} min walk`);
+  if (it && isDone(it)) bits.unshift("Done");
+  const tag = it ? "button" : "div";
+  return `<${tag} class="wrow" ${it ? `data-item="${esc(it.id)}" data-pk="${key}"` : ""}><div class="body"><div class="name">${esc(e.n.replace(/[™®©]/g, ""))}${fav ? SVG.star.replace("<svg", '<svg role="img" aria-label="Our pick"') : ""}</div>${bits.filter(Boolean).length ? `<div class="meta">${esc(bits.filter(Boolean).join(" · "))}</div>` : ""}</div>${badge}</${tag}>`;
 }
 function waitsHTML() {
   const key = S.waitKey, c = LIVE[key], P = PARKS[key], today = orlandoDate();
-  const tabs = `<div class="parks" role="tablist" aria-label="Parks">${WAIT_ORDER.map(k => `<button role="tab" data-wpark="${k}" aria-selected="${k === key}">${esc(PARKS[k].short)}</button>`).join("")}</div>`;
-  const foot = `<div class="foot">Waits come from <a href="https://themeparks.wiki" target="_blank" rel="noopener">themeparks.wiki</a> and refresh every minute while this is open. A star marks one of our picks.</div>`;
-  if (!c || Date.now() - c.at > 12 * 3600e3) return tabs + (liveErr[key] && !liveBusy[key]
+  const foot = `<div class="foot">Waits come from <a href="https://themeparks.wiki" target="_blank" rel="noopener">themeparks.wiki</a> and refresh every minute while this is open. Tap one to see it on the map. A star marks one of our picks.</div>`;
+  if (!c || Date.now() - c.at > 12 * 3600e3) return (liveErr[key] && !liveBusy[key]
     ? `<div class="empty"><b>Couldn't get the waits.</b> Check your signal, then try again. If you opened this inside Claude, use the <a href="https://egwoo.github.io/park-days/" target="_blank" rel="noopener">web copy</a> instead, since live waits only work there.</div><button class="btn" data-refresh style="width:100%">Try again</button>`
     : `<div class="empty">Getting the latest waits…</div>`) + foot;
+  const on = new Map(); for (const it of itemsOf(key)) { const e = liveFor(it); if (e && (!on.has(e) || it.curated && !on.get(e).curated)) on.set(e, it); }
   const picks = P.items.filter(it => it.cat !== "food" && ((saved.picks[key] || {})[it.id] ?? it.pick)).flatMap(it => (it.live ? [].concat(it.live) : [it.name, it.osm]).filter(Boolean).map(nk)).filter(k => k.length >= 4);
   const fav = e => { const n = nk(e.n); return picks.some(k => n === k || n.includes(k) || (n.length >= 8 && k.includes(n))); };
   const W = e => e.q && e.q.STANDBY ? e.q.STANDBY.waitTime : null, open = e => e.s === "OPERATING", az = (a, b) => a.n.localeCompare(b.n), now = Date.now();
@@ -1328,13 +1429,13 @@ function waitsHTML() {
   const down = A.filter(e => e.s === "DOWN").sort(az), walk = A.filter(e => open(e) && W(e) == null).sort(az), off = A.filter(e => !open(e) && e.s !== "DOWN").sort(az);
   const meet = X.filter(e => open(e) && W(e) != null).sort((a, b) => W(a) - W(b) || az(a, b));
   const shows = X.filter(e => e.s === "DOWN" || open(e) && W(e) == null).sort((a, b) => (nextT(a) ?? 9e15) - (nextT(b) ?? 9e15) || az(a, b)), gone = X.filter(e => !open(e) && e.s !== "DOWN").sort(az);
-  const sec = (t, l) => l.length ? `<div class="label">${t}</div><div class="group">${l.map(e => waitRow(e, key, fav(e))).join("")}</div>` : "";
+  const sec = (t, l) => l.length ? `<div class="label">${t}</div><div class="group">${l.map(e => waitRow(e, key, fav(e), on.get(e))).join("")}</div>` : "";
   const lh = liveHours(key, today), old = liveErr[key] || Date.now() - c.at > 10 * 60e3;
   const sum = shut ? "Park closed right now" : `${wait.length} attractions posting waits${down.length ? `, ${down.length} down` : ""}`;
   const rest = [...off, ...gone];
-  return `${tabs}<div class="wsum"><span><b>${sum}</b><br>${lh ? `Today ${esc(lh.hours)} · ` : ""}${old ? "Last update " : "Updated "}${liveAgo(key)}</span><button class="btn" data-refresh ${liveBusy[key] ? "disabled" : ""}>${liveBusy[key] ? "Updating…" : "Refresh"}</button></div>
+  return `<div class="wsum"><span><b>${sum}</b><br>${lh ? `Today ${esc(lh.hours)} · ` : ""}${old ? "Last update " : "Updated "}${liveAgo(key)}</span><button class="btn" data-refresh ${liveBusy[key] ? "disabled" : ""}>${liveBusy[key] ? "Updating…" : "Refresh"}</button></div>
     ${shut ? "" : sec("Down right now", down) + sec("Attractions, shortest wait first", wait) + sec("Meet characters", meet) + sec("Shows, next one first", shows) + sec("Open, no wait posted", walk)}
-    ${rest.length ? `<div class="label">Not running</div><details class="group wmore" ${S.waitMore ? "open" : ""}><summary>${rest.length} closed or not today<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>${rest.map(e => waitRow(e, key, fav(e))).join("")}</details>` : ""}${foot}`;
+    ${rest.length ? `<div class="label">Not running</div><details class="group wmore" ${S.waitMore ? "open" : ""}><summary>${rest.length} closed or not today<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>${rest.map(e => waitRow(e, key, fav(e), on.get(e))).join("")}</details>` : ""}${foot}`;
 }
 function prepHTML() {
   const today = orlandoDate(); if (!TRIP.prep || today >= TRIP.days[0].date) return "";
@@ -1479,10 +1580,9 @@ $("#tabbar").addEventListener("click", e => { const b = e.target.closest("[data-
 const onPanel = e => {
   const t = e.target;
   const g = t.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
-  const wp = t.closest("[data-wpark]"); if (wp) { S.waitKey = wp.dataset.wpark; S.waitMore = false; fetchLive(S.waitKey, false, 55e3); renderAll(); $("#page").scrollTop = 0; return; }
   if (t.closest("[data-refresh]")) { fetchLive(S.waitKey, true); renderPage(); return; }
   if (t.closest(".wmore summary")) { S.waitMore = !t.closest(".wmore").open; return; }
-  const f = t.closest("[data-filter]"); if (f) { S.filter = f.dataset.filter; renderPage(); return; }
+  const f = t.closest("[data-filter]"); if (f) { S.filter = f.dataset.filter; renderPage(); $("#page").scrollTop = 0; return; }
   if (t.closest("[data-locate]")) { $("#locbtn").click(); return; }
   if (t.closest("[data-close]")) { S.sel = null; renderAll(); return; }
   if (t.closest("[data-endroute]")) { S.route = null; renderAll(); return; }
@@ -1496,8 +1596,15 @@ const onPanel = e => {
   const dl = t.closest("[data-delpin]"); if (dl) { deletePin(S.items.find(x => x.id === dl.dataset.delpin)); return; }
   const sw = t.closest("[data-switch]"); if (sw) { switchPark(sw.dataset.switch); return; }
   const goBtn = t.closest(".go[data-item]"); if (goBtn) { const it = S.items.find(x => x.id === goBtn.dataset.item); if (it) { select(it); if (S.loc && S.loc.near) toggleRoute(it); } return; }
-  const row = t.closest("[data-item]"); if (row && row.dataset.item) { const it = S.items.find(x => x.id === row.dataset.item); if (it) select(it); }
+  const row = t.closest("[data-item]"); if (row && row.dataset.item) openPlace(row.dataset.item, row.dataset.pk);
 };
+const searchAll = () => { for (const k of WAIT_ORDER) { loadIndex(k); fetchLive(k, false, 10 * 60e3); } };
+$("#q").addEventListener("input", e => { const was = S.q; S.q = e.target.value; if (!was) searchAll(); renderPage(); $("#page").scrollTop = 0; });
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+$("#q").addEventListener("blur", () => window.scrollTo(0, 0)); // iOS can leave the page shifted after the keyboard closes
+$("#page").addEventListener("touchmove", () => { if (document.activeElement === $("#q")) $("#q").blur(); }, { passive: true });
+$("#qx").addEventListener("click", () => { S.q = ""; renderPage(); $("#page").scrollTop = 0; $("#q").focus(); });
+$("#parksel").addEventListener("change", e => { S.waitKey = e.target.value; S.waitMore = false; loadIndex(S.waitKey); fetchLive(S.waitKey, false, 55e3); renderPage(); $("#page").scrollTop = 0; });
 $("#page").addEventListener("click", onPanel); $("#card").addEventListener("click", onPanel);
 async function switchPark(key) { try { await loadPark(key); } catch (e) { toast("Couldn't load the " + PARKS[key].name + " map. Check your connection and try again."); } }
 async function goDay(i) {
@@ -1517,7 +1624,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { re
 new MutationObserver(() => { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 window.addEventListener("resize", resize);
 window.addEventListener("orientationchange", () => setTimeout(resize, 300));
-const tick = () => { fetchLive(S.parkKey); if (onWaits()) fetchLive(S.waitKey, false, 55e3); renderHeader(); renderPage(); if (!S.sel) renderCard(); layout(); draw(); };
+const tick = () => { fetchLive(S.parkKey); if (onSearch()) fetchLive(S.waitKey, false, 55e3); renderHeader(); renderPage(); if (!S.sel) renderCard(); layout(); draw(); };
 document.addEventListener("visibilitychange", () => { clearTimeout(pressTimer); ptrs.clear(); gest = null; if (!document.hidden) { syncSize(); setTimeout(syncSize, 400); tick(); } });
 window.addEventListener("pageshow", syncSize);
 new ResizeObserver(syncSize).observe(cv);
