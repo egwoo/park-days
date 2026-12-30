@@ -375,9 +375,9 @@ window.TRIP = {
     { date: "2026-12-27", park: "epcot" },
     { date: "2026-12-28", park: "mk" },
     { date: "2026-12-29", park: "epic" },
-    { date: "2026-12-30", kind: "rest", title: "Rest day", sub: "Sleep in, pool at the hotel, CityWalk if you feel like it" },
+    { date: "2026-12-30", park: "ioa" },
     { date: "2026-12-31", park: "hs" },
-    { date: "2027-01-01", park: "ioa", alt: "usf" },
+    { date: "2027-01-01", park: "usf" },
     { date: "2027-01-02", kind: "travel", title: "Fly home", sub: "Morning flight home" }
   ],
   // Shown on the Plan screen until the trip starts. Lightning Lane for all three Disney days was booked Dec 24.
@@ -581,42 +581,44 @@ window.PARKS = {
   },
 
   ioa: {
-    name: "Islands of Adventure", short: "Islands", resort: "universal", date: "2027-01-01",
-    hours: "Early entry ~8 am for hotel guests, 9 am regular (Jan 1 hours not posted yet)", app: "Universal Orlando",
-    theme: "Harry Potter day, part 1 · Hogsmeade",
-    protect: "Hagrid's at early entry, VelociCoaster, then the Hogwarts Express to Diagon Alley.",
+    name: "Islands of Adventure", short: "Islands", resort: "universal", date: "2026-12-30",
+    hours: "Early entry 8 am for hotel guests, regular 9 am to 10 pm", app: "Universal Orlando",
+    theme: "Big coaster morning, then Hogsmeade",
+    protect: "Hagrid's at early entry, then VelociCoaster and Hulk. Leave by 2 to rest for New Year's Eve.",
     lands: ["Hogsmeade", "Jurassic Park", "Skull Island", "Seuss Landing", "Marvel Super Hero Island", "Toon Lagoon", "Port of Entry", "The Lost Continent"],
     items: [
       { id: "hagrid", osm: "Hagrid's Magical Creatures Motorbike Adventure", cat: "ride", land: "Hogsmeade", h: 48, ll: "No Express", pick: true, note: "Straight here at early entry. No Express on this one, so the early start matters." },
       { id: "forbidden", osm: "Harry Potter and the Forbidden Journey", cat: "ride", land: "Hogsmeade", h: 48, ll: "Express", pick: true, note: "Ride if the wait is manageable. Walk the castle queue either way." },
       { id: "hippogriff", osm: "Flight of the Hippogriff", cat: "ride", land: "Hogsmeade", h: 36, note: "Small family coaster. Skip unless the line is short." },
-      { id: "hogsmeadestn", osm: "Hogsmeade Station", cat: "ride", land: "Hogsmeade", h: null, pick: true, to: "usf", note: "Hogwarts Express to King's Cross (USF). Needs the park-to-park ticket you have." },
+      { id: "hogsmeadestn", osm: "Hogsmeade Station", cat: "ride", land: "Hogsmeade", h: null, to: "usf", note: "Hogwarts Express to King's Cross (USF). Save it for Friday, when you're at Universal Studios." },
       { id: "broomsticks", osm: "Three Broomsticks", cat: "food", land: "Hogsmeade", pick: true, note: "Lunch around 11:30, before the rush." },
       { id: "castleshow", osm: "Hogwarts Castle", live: "Magic of Christmas at Hogwarts", cat: "show", land: "Hogsmeade", note: "The Magic of Christmas at Hogwarts Castle after dark. Check showtimes." },
-      { id: "velo", osm: "Jurassic World VelociCoaster", cat: "ride", land: "Jurassic Park", h: 51, ll: "Express", pick: true, note: "70 mph launch coaster. Do it before crossing to Diagon Alley." },
+      { id: "velo", osm: "Jurassic World VelociCoaster", cat: "ride", land: "Jurassic Park", h: 51, ll: "Express", pick: true, note: "70 mph launch coaster. The closest thing here to Stardust Racers. Go right after Hagrid's." },
       { id: "jpriver", osm: "Jurassic Park River Adventure", cat: "ride", land: "Jurassic Park", h: 42, ll: "Express", note: "Closed for a long refurbishment. Due back in late January, after your trip." },
       { id: "kong", osm: "Skull Island: Reign of Kong", cat: "ride", land: "Skull Island", h: 36, ll: "Express", note: "Truck ride with huge 3D screens." },
-      { id: "hulk", osm: "The Incredible Hulk Coaster", cat: "ride", land: "Marvel Super Hero Island", h: 54, ll: "Express", note: "Optional extra coaster for anyone 54\" or taller." },
+      { id: "hulk", osm: "The Incredible Hulk Coaster", cat: "ride", land: "Marvel Super Hero Island", h: 54, ll: "Express", pick: true, note: "Big launch coaster for anyone 54\" or taller. Has a single rider line." },
       { id: "spidey", osm: "The Amazing Adventures of Spider-Man", cat: "ride", land: "Marvel Super Hero Island", h: 40, ll: "Express", note: "Classic 3D dark ride. Short lines in the afternoon." },
       { id: "mythos", osm: "Mythos Restaurant", cat: "food", land: "The Lost Continent", note: "Table service inside the mountain. Reserve if you want a sit-down." }
     ],
     plan: [
-      { t: "6:10", what: "Wake up", id: null, note: "An hour to get ready and eat. Check the Jan 1 early entry time in the app the night before, and shift this if it isn't 8 am." },
+      { t: "6:10", what: "Wake up", id: null, note: "An hour to get ready and eat. It's about 43° at 8:00, so dress warm." },
       { t: "7:10", what: "Shuttle to CityWalk, walk to Islands", id: null, note: "Bring everyone's room keys and park tickets. You need both for early entry." },
-      { t: "8:00", what: "Hagrid's Motorbike Adventure", id: "hagrid" },
-      { t: "9:00", what: "VelociCoaster", id: "velo" },
-      { t: "10:00", what: "Forbidden Journey", id: "forbidden" },
-      { t: "11:00", what: "Explore Hogsmeade, Butterbeer", id: "forbidden" },
+      { t: "8:00", what: "Hagrid's Motorbike Adventure", id: "hagrid", note: "If it isn't running yet, go straight to VelociCoaster." },
+      { t: "9:00", what: "VelociCoaster", id: "velo", note: "Minimum height 51\"." },
+      { t: "10:00", what: "The Incredible Hulk Coaster", id: "hulk", note: "Minimum height 54\". Spider-Man is close by for anyone who can't ride." },
+      { t: "10:50", what: "Spider-Man", id: "spidey" },
       { t: "11:30", what: "Lunch at Three Broomsticks", id: "broomsticks" },
-      { t: "12:30", what: "Hogwarts Express → Diagon Alley", id: "hogsmeadestn" }
+      { t: "12:20", what: "Forbidden Journey", id: "forbidden" },
+      { t: "1:00", what: "Hogsmeade: Butterbeer and wand spells", id: "broomsticks" },
+      { t: "2:00", what: "Shuttle back to the hotel and rest", id: null, note: "Hollywood Studios tomorrow: 6:30 wake-up and a late night." }
     ]
   },
 
   usf: {
     name: "Universal Studios", short: "Studios", resort: "universal", date: "2027-01-01",
-    hours: "9 am regular (check the app)", app: "Universal Orlando",
-    theme: "Harry Potter day, part 2 · Diagon Alley",
-    protect: "Gringotts first, then Diagon Alley at the kids' pace.",
+    hours: "9 am to 9 pm, no early entry", app: "Universal Orlando",
+    theme: "Easy start, then Diagon Alley",
+    protect: "Sleep in after New Year's Eve. Gringotts first, then Diagon Alley at the kids' pace.",
     lands: ["Diagon Alley", "London", "New York", "San Francisco", "Production Central", "Springfield", "Hollywood", "DreamWorks Land", "Minion Land"],
     items: [
       { id: "kingscross", osm: "King's Cross Station", cat: "ride", land: "London", h: null, pick: true, to: "ioa", note: "Hogwarts Express back to Hogsmeade. Take whichever direction has the shorter line." },
@@ -630,12 +632,16 @@ window.PARKS = {
       { id: "macys", at: [28.4747, -81.4688], name: "Macy's Holiday Parade route", live: "Holiday Parade", cat: "show", land: "Hollywood", note: "Check the parade time in the app before choosing the castle show." }
     ],
     plan: [
-      { t: "1:30 pm", what: "Escape from Gringotts", id: "gringotts" },
-      { t: "2:30", what: "Diagon Alley shops and spells", id: "diagon" },
-      { t: "3:30", what: "Revenge of the Mummy", id: "mummy" },
-      { t: "4:45", what: "Early dinner at the Leaky Cauldron", id: "leaky" },
-      { t: "5:30", what: "Macy's parade or back to Hogsmeade", id: "macys" },
-      { t: "7:30", what: "Shuttle back to the hotel and pack", id: null }
+      { t: "9:30", what: "Sleep in, then breakfast", id: null, note: "Hollywood Studios will be a late night." },
+      { t: "10:30", what: "Shuttle to CityWalk, walk to Universal Studios", id: null },
+      { t: "11:15", what: "Escape from Gringotts", id: "gringotts" },
+      { t: "12:30", what: "Diagon Alley shops and spells", id: "diagon" },
+      { t: "1:15", what: "Lunch at the Leaky Cauldron", id: "leaky" },
+      { t: "2:15", what: "Revenge of the Mummy", id: "mummy" },
+      { t: "3:30", what: "Men in Black: Alien Attack", id: "mib" },
+      { t: "4:15", what: "Springfield: Simpsons Ride and a giant donut", id: "simpsons" },
+      { t: "5:30", what: "Macy's parade, or Hogwarts Express to Hogsmeade", id: "macys", note: "Check the parade time in the app." },
+      { t: "7:30", what: "Shuttle back to the hotel and pack", id: null, note: "Pickup is early tomorrow." }
     ]
   }
 };
