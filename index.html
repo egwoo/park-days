@@ -377,7 +377,21 @@ window.TRIP = {
     { date: "2026-12-29", park: "epic" },
     { date: "2026-12-30", park: "ioa" },
     { date: "2026-12-31", park: "hs" },
-    { date: "2027-01-01", park: "usf" },
+    { date: "2027-01-01", park: "epic", over: {
+      hours: "Early entry 8 am for hotel guests, 9 am regular (check the app)",
+      theme: "Ministry first, short day",
+      protect: "Ministry is the one that matters. If it's down at 8:00, ride Stardust Racers and check back. If you sleep in, its line has been shortest after 9 pm.",
+      plan: [
+        { t: "6:15", what: "Wake up", id: null, note: "Check in the app that early entry is still 8:00." },
+        { t: "7:00", what: "Hotel shuttle to Epic", id: null, note: "Bring everyone's room keys and park tickets. You need both for early entry." },
+        { t: "7:20", what: "At the gate, in the hotel guest line", id: null, note: "Gates open for hotel guests at 8:00." },
+        { t: "8:00", what: "Straight to Battle at the Ministry", id: "ministry", note: "Its line has passed 100 min by 8:15 on busy days." },
+        { t: "9:15", what: "Wizarding Paris: breakfast, Butterbeer, shops", id: "paris" },
+        { t: "10:00", what: "Stardust Racers again", id: "stardust" },
+        { t: "11:00", what: "Kids' pick: Wing Gliders or a favorite again", id: "wing" },
+        { t: "12:00", what: "Lunch at Pizza Moon", id: "pizzamoon" },
+        { t: "1:00", what: "Shuttle back to the hotel, rest and pack", id: null, note: "Pickup is early tomorrow." }
+      ] } },
     { date: "2027-01-02", kind: "travel", title: "Fly home", sub: "Morning flight home" }
   ],
   // Shown on the Plan screen until the trip starts. Lightning Lane for all three Disney days was booked Dec 24.
@@ -801,7 +815,8 @@ async function loadPark(key) {
     S.maps[key] = decodeMap(await r.json());
   }
   const m = S.maps[key], P = PARKS[key];
-  S.parkKey = key; S.park = P; S.map = m; S.sel = null; S.route = null; S.D = null;
+  const day = currentDay(); // a second visit to a park can carry its own plan
+  S.parkKey = key; S.park = day && day.park === key && day.over ? { ...P, ...day.over } : P; S.map = m; S.sel = null; S.route = null; S.D = null;
   S.items = buildItems(key, m.raw);
   for (const it of S.items) it.snap = snap(m, it.x, it.y, true) || snap(m, it.x, it.y);
   S.lands = landLabels();
@@ -1390,12 +1405,13 @@ function resultsHTML() {
 async function openPlace(id, key) { // a row can belong to a park whose map isn't loaded yet
   $("#q").blur();
   if (key && key !== S.parkKey) {
-    const i = TRIP.days.findIndex(d => d.park === key || d.alt === key), q = S.q, f = S.filter; if (i < 0) return;
-    if (i !== S.dayIdx) await goDay(i);
+    const has = d => d.park === key || d.alt === key, next = TRIP.days.findIndex(d => has(d) && d.date >= orlandoDate()), q = S.q, f = S.filter;
+    const i = has(currentDay()) ? S.dayIdx : next >= 0 ? next : TRIP.days.findIndex(has);
+    if (i >= 0 && i !== S.dayIdx) await goDay(i);
     if (S.parkKey !== key) await switchPark(key);
     if (S.parkKey !== key) return;
-    S.q = q; S.filter = f; const p = dayParts(TRIP.days[i].date);
-    toast(`Now showing ${PARKS[key].name}, ${p.mon} ${p.d}. Tap the date to switch back.`);
+    S.q = q; S.filter = f; const p = i >= 0 && dayParts(TRIP.days[i].date);
+    toast(`Now showing ${PARKS[key].name}${p ? `, ${p.mon} ${p.d}` : ""}. Tap the date to switch back.`);
   }
   const it = S.items.find(x => x.id === id); if (it) select(it);
 }
@@ -1537,7 +1553,7 @@ function dayPicker() {
   const today = orlandoDate();
   dialog(`<h3>Trip days</h3><div class="daylist">${TRIP.days.map((d, i) => { const p = dayParts(d.date), P = d.park && PARKS[d.park];
     return `<button class="dayopt ${d.park ? "" : "off"}" data-day="${i}" aria-current="${i === S.dayIdx}"><span class="datechip"><small>${p.wd}</small><b>${p.d}</b></span>
-      <span><div class="t">${esc(P ? P.name + (d.alt ? " + " + PARKS[d.alt].short : "") : d.title)}${d.date === today ? " · today" : ""}</div><div class="s">${esc(P ? P.theme : d.sub)}</div></span></button>`; }).join("")}</div>`, (el, close) => {
+      <span><div class="t">${esc(P ? P.name + (d.alt ? " + " + PARKS[d.alt].short : "") : d.title)}${d.date === today ? " · today" : ""}</div><div class="s">${esc(P ? (d.over || P).theme : d.sub)}</div></span></button>`; }).join("")}</div>`, (el, close) => {
     el.addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { close(); goDay(+b.dataset.day); } });
   });
 }
