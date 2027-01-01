@@ -377,20 +377,17 @@ window.TRIP = {
     { date: "2026-12-29", park: "epic" },
     { date: "2026-12-30", park: "ioa" },
     { date: "2026-12-31", park: "hs" },
-    { date: "2027-01-01", park: "epic", over: {
+    { date: "2027-01-01", park: "epic", alt: "usf", over: {
       hours: "Early entry 8 am for hotel guests, 9 am regular (check the app)",
-      theme: "Ministry first, short day",
-      protect: "Ministry is the one that matters. If it's down at 8:00, ride Stardust Racers and check back. If you sleep in, its line has been shortest after 9 pm.",
+      theme: "Ministry first, then Studios",
+      protect: "Ministry is the one that matters here. If it's down at 8:00, ride Stardust Racers and check back. Skip Stardust if it's over 30 min, and be on the shuttle by 10:15.",
       plan: [
         { t: "6:15", what: "Wake up", id: null, note: "Check in the app that early entry is still 8:00." },
         { t: "7:00", what: "Hotel shuttle to Epic", id: null, note: "Bring everyone's room keys and park tickets. You need both for early entry." },
         { t: "7:20", what: "At the gate, in the hotel guest line", id: null, note: "Gates open for hotel guests at 8:00." },
         { t: "8:00", what: "Straight to Battle at the Ministry", id: "ministry", note: "Its line has passed 100 min by 8:15 on busy days." },
-        { t: "9:15", what: "Wizarding Paris: breakfast, Butterbeer, shops", id: "paris" },
-        { t: "10:00", what: "Stardust Racers again", id: "stardust" },
-        { t: "11:00", what: "Kids' pick: Wing Gliders or a favorite again", id: "wing" },
-        { t: "12:00", what: "Lunch at Pizza Moon", id: "pizzamoon" },
-        { t: "1:00", what: "Shuttle back to the hotel, rest and pack", id: null, note: "Pickup is early tomorrow." }
+        { t: "9:20", what: "Stardust Racers, if it's 30 min or less", id: "stardust" },
+        { t: "10:15", what: "Free shuttle to CityWalk, then walk to Universal Studios", id: null, note: "Allow about 45 min gate to gate. Tap Studios at the top for the rest of the day." }
       ] } },
     { date: "2027-01-02", kind: "travel", title: "Fly home", sub: "Morning flight home" }
   ],
@@ -631,8 +628,8 @@ window.PARKS = {
   usf: {
     name: "Universal Studios", short: "Studios", resort: "universal", date: "2027-01-01",
     hours: "9 am to 9 pm, no early entry", app: "Universal Orlando",
-    theme: "Easy start, then Diagon Alley",
-    protect: "Sleep in after New Year's Eve. Gringotts first, then Diagon Alley at the kids' pace.",
+    theme: "After Epic: Gringotts and Diagon Alley",
+    protect: "Gringotts first, because its line keeps growing until late afternoon. Then Diagon Alley. Mummy and Bourne are extras.",
     lands: ["Diagon Alley", "London", "New York", "San Francisco", "Production Central", "Springfield", "Hollywood", "DreamWorks Land", "Minion Land"],
     items: [
       { id: "kingscross", osm: "King's Cross Station", cat: "ride", land: "London", h: null, pick: true, to: "ioa", note: "Hogwarts Express back to Hogsmeade. Take whichever direction has the shorter line." },
@@ -640,22 +637,19 @@ window.PARKS = {
       { id: "diagon", at: [28.47975, -81.46967], name: "Diagon Alley shops and spells", cat: "walk", land: "Diagon Alley", pick: true, note: "Ollivanders, the fire-breathing dragon, Knockturn Alley. Leave time to explore." },
       { id: "leaky", osm: "Leaky Cauldron", cat: "food", land: "Diagon Alley", note: "Lunch or early dinner alternative." },
       { id: "mummy", osm: "Revenge of the Mummy", cat: "ride", land: "New York", h: 48, ll: "Express", pick: true, note: "First extra if the kids want another coaster." },
+      { id: "bourne", osm: "The Bourne Stuntacular", cat: "show", land: "Hollywood", note: "Indoor stunt show with live fights and a giant moving screen. Check showtimes in the app." },
       { id: "mib", osm: "Men in Black: Alien Attack", cat: "ride", land: "Hollywood", h: 42, ll: "Express", note: "Shooter ride. Competitive scoring." },
       { id: "transformers", osm: "Transformers: The Ride-3D", cat: "ride", land: "Production Central", h: 40, ll: "Express", note: "3D motion dark ride." },
       { id: "simpsons", osm: "The Simpsons Ride", cat: "ride", land: "Springfield", h: 40, ll: "Express", note: "Motion simulator. Can be rough for some." },
       { id: "macys", at: [28.4747, -81.4688], name: "Macy's Holiday Parade route", live: "Holiday Parade", cat: "show", land: "Hollywood", note: "Check the parade time in the app before choosing the castle show." }
     ],
     plan: [
-      { t: "9:30", what: "Sleep in, then breakfast", id: null, note: "Hollywood Studios will be a late night." },
-      { t: "10:30", what: "Shuttle to CityWalk, walk to Universal Studios", id: null },
-      { t: "11:15", what: "Escape from Gringotts", id: "gringotts" },
-      { t: "12:30", what: "Diagon Alley shops and spells", id: "diagon" },
-      { t: "1:15", what: "Lunch at the Leaky Cauldron", id: "leaky" },
-      { t: "2:15", what: "Revenge of the Mummy", id: "mummy" },
-      { t: "3:30", what: "Men in Black: Alien Attack", id: "mib" },
-      { t: "4:15", what: "Springfield: Simpsons Ride and a giant donut", id: "simpsons" },
-      { t: "5:30", what: "Macy's parade, or Hogwarts Express to Hogsmeade", id: "macys", note: "Check the parade time in the app." },
-      { t: "7:30", what: "Shuttle back to the hotel and pack", id: null, note: "Pickup is early tomorrow." }
+      { t: "11:00", what: "Escape from Gringotts", id: "gringotts", note: "Go straight here from the gate." },
+      { t: "12:30", what: "Lunch at the Leaky Cauldron", id: "leaky" },
+      { t: "1:15", what: "Diagon Alley shops and spells", id: "diagon" },
+      { t: "2:30", what: "Revenge of the Mummy", id: "mummy" },
+      { t: "3:45", what: "Bourne Stuntacular, if there's a show (optional)", id: "bourne" },
+      { t: "4:45", what: "Shuttle back to the hotel, rest and pack", id: null, note: "Pickup is early tomorrow." }
     ]
   }
 };
